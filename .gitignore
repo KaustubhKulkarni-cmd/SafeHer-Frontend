@@ -43,3 +43,27 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+
+# Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Gradle
+android/.gradle/
+android/build/
+
+# Generated
+GeneratedPluginRegistrant.*
+flutter_export_environment.sh
+
+# macOS / Linux / Windows build
+macos/Flutter/ephemeral/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+
+# iOS
+ios/Flutter/ephemeral/
+ios/Pods/
