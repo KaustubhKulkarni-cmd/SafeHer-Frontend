@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -16,7 +18,19 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
   SosState _state = SosState.idle;
   int _countdown = 3;
   Timer? _timer;
+  Future<void> triggerSOS(String currentLong,String currentLat ) async {
+  final url = Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos");
 
+  await http.post(
+    url,
+    headers: {"Content-Type": "application/json"},
+    body: jsonEncode({
+      "user_id": "123",
+      "lat": currentLat,
+      "lon": currentLong
+    }),
+  );
+}
   late final AnimationController _pulseCtrl;
   late final Animation<double> _pulse;
 
@@ -46,6 +60,7 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
       setState(() => _countdown--);
       if (_countdown <= 0) {
         t.cancel();
+        triggerSOS("pune", "pune");
         setState(() => _state = SosState.sent);
       }
     });

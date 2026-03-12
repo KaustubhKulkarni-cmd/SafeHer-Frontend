@@ -16,12 +16,13 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  static const _pages = [
-    HomePage(),
-    SosScreen(),
-    AiChatScreen(),
-    LocationScreen(),
-    RoutesScreen(),
+  static final _pages = [
+    
+    const HomePage(),
+    const SosScreen(),
+    const AiChatScreen(),
+    const LocationScreen(),
+    const RoutesScreen(),
   ];
 
   @override
