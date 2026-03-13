@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:latlong2/latlong.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -18,18 +20,49 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
   SosState _state = SosState.idle;
   int _countdown = 3;
   Timer? _timer;
-  Future<void> triggerSOS(String currentLong,String currentLat ) async {
+  LatLng? currentLocation;
+  Future<void> triggerSOS(double lon, double lat) async {
+
   final url = Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos");
 
-  await http.post(
-    url,
-    headers: {"Content-Type": "application/json"},
-    body: jsonEncode({
-      "user_id": "123",
-      "lat": currentLat,
-      "lon": currentLong
-    }),
-  );
+  try {
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "user_id": "123",
+        "lat": lat,
+        "lon": lon
+      }),
+    );
+
+    print("SOS Response: ${response.body}");
+
+  } catch (e) {
+    print("SOS Error: $e");
+  }
+}
+Future<LatLng?> getCurrentLocation() async {
+
+  bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+  if (!serviceEnabled) {
+    print("Location service disabled");
+    return null;
+  }
+
+  LocationPermission permission = await Geolocator.requestPermission();
+
+  if (permission == LocationPermission.denied ||
+      permission == LocationPermission.deniedForever) {
+    print("Location permission denied");
+    return null;
+  }
+
+  Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high);
+
+  return LatLng(position.latitude, position.longitude);
 }
   late final AnimationController _pulseCtrl;
   late final Animation<double> _pulse;
@@ -51,20 +84,39 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void _startCountdown() {
-    setState(() {
-      _state = SosState.countdown;
-      _countdown = 3;
-    });
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      setState(() => _countdown--);
-      if (_countdown <= 0) {
-        t.cancel();
-        triggerSOS("pune", "pune");
-        setState(() => _state = SosState.sent);
-      }
-    });
+  void _startCountdown() async {
+
+  LatLng? location = await getCurrentLocation();
+
+  if (location == null) {
+    print("Location not available");
+    return;
   }
+
+  currentLocation = location;
+
+  setState(() {
+    _state = SosState.countdown;
+    _countdown = 3;
+  });
+
+  _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+
+    setState(() => _countdown--);
+
+    if (_countdown <= 0) {
+
+      t.cancel();
+
+      triggerSOS(
+        currentLocation!.longitude,
+        currentLocation!.latitude,
+      );
+
+      setState(() => _state = SosState.sent);
+    }
+  });
+}
 
   void _cancel() {
     _timer?.cancel();
