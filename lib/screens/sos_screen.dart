@@ -30,7 +30,7 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
       url,
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
-        "user_id": "123",
+        "user_id": "123462782984",
         "lat": lat,
         "lon": lon
       }),
