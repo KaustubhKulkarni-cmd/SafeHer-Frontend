@@ -10,22 +10,25 @@ class PageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canPop = Navigator.canPop(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
       child: Row(children: [
-        GestureDetector(
-          onTap: () => Navigator.maybePop(context),
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8)],
+        if (canPop) ...[
+          GestureDetector(
+            onTap: () => Navigator.maybePop(context),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 8)],
+              ),
+              child: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: kText),
             ),
-            child: const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: kText),
           ),
-        ),
-        const SizedBox(width: 14),
+          const SizedBox(width: 14),
+        ],
         Text(title, style: kHeadline),
         const Spacer(),
         if (actions != null) ...actions!,

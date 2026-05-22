@@ -4,6 +4,7 @@ import 'screens/sos_screen.dart';
 import 'screens/ai_chat_screen.dart';
 import 'screens/location_screen.dart';
 import 'screens/routes_screen.dart';
+import 'screens/guardians_screen.dart';
 import 'widgets/bottom_nav_bar.dart';
 
 class MainShell extends StatefulWidget {
@@ -21,6 +22,7 @@ class _MainShellState extends State<MainShell> {
     const HomePage(),
     const SosScreen(),
     const AiChatScreen(),
+    const GuardiansScreen(),
     const LocationScreen(),
     const RoutesScreen(),
   ];

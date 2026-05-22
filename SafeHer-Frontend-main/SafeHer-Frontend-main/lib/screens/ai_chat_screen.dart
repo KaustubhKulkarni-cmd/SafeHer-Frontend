@@ -307,6 +307,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'sos_screen.dart';
 
 import '../theme/app_theme.dart';
 
@@ -453,119 +454,185 @@ class _AiChatScreenState extends State<AiChatScreen> {
 //     throw Exception("Backend error");
 //   }
 // }
-Future<String> _askAI(String message, double lat, double lng) async {
+  bool _isTrackingActive = false;
+  String _activeSessionId = "";
+  String _trackingDestination = "";
+  Timer? _trackingTimer;
 
-  final response = await http.post(
-    Uri.parse("http://127.0.0.1:5000/api/chat"),
-    headers: {"Content-Type": "application/json"},
-    body: jsonEncode({
-      "message": message,
-      "lat": lat,
-      "lng": lng
-    }),
-  );
+  void _startLocationUpdates() {
+    _trackingTimer?.cancel();
+    _trackingTimer = Timer.periodic(const Duration(seconds: 15), (timer) async {
+      if (!_isTrackingActive || _activeSessionId.isEmpty) {
+        timer.cancel();
+        return;
+      }
+      try {
+        Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        );
+        await http.post(
+          Uri.parse("http://127.0.0.1:5000/api/monitoring/update"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+            "session_id": _activeSessionId,
+            "lat": position.latitude,
+            "lon": position.longitude,
+            "safety_score": 100.0,
+          }),
+        );
+        print("[ChatCompanion] Sent tracking coordinate update: ${position.latitude}, ${position.longitude}");
+      } catch (e) {
+        print("Error sending chatbot tracking update: $e");
+      }
+    });
+  }
 
-  print("STATUS: ${response.statusCode}");
-  print("BODY: ${response.body}");
+  Future<void> _stopChatbotTracking() async {
+    if (!_isTrackingActive) return;
+    try {
+      await http.post(
+        Uri.parse("http://127.0.0.1:5000/api/monitoring/complete"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+          "session_id": _activeSessionId,
+          "rating": 5,
+          "feedback_text": "Monitored via Agentic Chatbot companion.",
+          "route_details": {
+            "name": "Walk Monitored by Chatbot",
+            "safety_score": 100.0,
+            "distance": 0.0,
+            "duration": 0.0,
+            "start_suburb": "Chatbot Session",
+            "end_suburb": _trackingDestination.isNotEmpty ? _trackingDestination : "Destination"
+          }
+        }),
+      );
+      _trackingTimer?.cancel();
+      setState(() {
+        _isTrackingActive = false;
+        _activeSessionId = "";
+        _msgs.add(_Message(
+          text: "Tracking session stopped. Glad you made it safely! 💖",
+          isBot: true,
+        ));
+      });
+    } catch (e) {
+      print("Error stopping chat tracking: $e");
+    }
+  }
 
-  final data = jsonDecode(response.body);
+  void _handleChatbotAction(String action, Map<String, dynamic> parameters) {
+    if (action == "ADD_GUARDIAN") {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Trusted Guardian added successfully!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else if (action == "START_TRACKING") {
+      final sessId = parameters["session_id"]?.toString() ?? "";
+      final dest = parameters["destination"]?.toString() ?? "";
+      setState(() {
+        _isTrackingActive = true;
+        _activeSessionId = sessId;
+        _trackingDestination = dest;
+      });
+      _startLocationUpdates();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Journey tracking active to: ${dest.isNotEmpty ? dest : 'your destination'}!"),
+          backgroundColor: kPurple,
+        ),
+      );
+    } else if (action == "ALERT_GUARDIANS") {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SosScreen()),
+      );
+    }
+  }
 
-  return data["reply"]?.toString() ?? "SafeHer AI returned no response.";
-}
-  // void _send(String text) async {
-  //   if (text.trim().isEmpty) return;
-
-  //   setState(() {
-  //     _msgs.add(_Message(text: text, isBot: false));
-  //     _typing = true;
-  //   });
-
-  //   _ctrl.clear();
-  //   _scrollToBottom();
-
-  //   try {
-  //     String reply = await _askAI(text);
-
-  //     if (!mounted) return;
-
-  //     setState(() {
-  //       _typing = false;
-  //       _msgs.add(_Message(text: reply, isBot: true));
-  //     });
-  //   } catch (e) {
-  //     setState(() {
-  //       _typing = false;
-  //       _msgs.add(_Message(
-  //         text: "Sorry, I couldn't connect to SafeHer AI right now.",
-  //         isBot: true,
-  //       ));
-  //     });
-  //   }
-
-  //   _scrollToBottom();
-  // }
-
-void _send(String text) async {
-print("SEND BUTTON PRESSED");
-
-Position position = await Geolocator.getCurrentPosition(
-  desiredAccuracy: LocationAccuracy.high,
-);
-
-print("LAT: ${position.latitude}");
-print("LNG: ${position.longitude}");
-
-  if (text.trim().isEmpty) return;
-  setState(() {
-    _msgs.add(_Message(text: text, isBot: false));
-    _typing = true;
-  });
-
-  _ctrl.clear();
-  _scrollToBottom();
-
-  try {
-
-    Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
+  Future<Map<String, dynamic>> _askAI(String message, double lat, double lng) async {
+    final response = await http.post(
+      Uri.parse("http://127.0.0.1:5000/api/chat"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+        "message": message,
+        "lat": lat,
+        "lng": lng
+      }),
     );
 
-    double lat = position.latitude;
-    double lng = position.longitude;
+    print("STATUS: ${response.statusCode}");
+    print("BODY: ${response.body}");
 
-    String locationName = await _getLocationName(lat, lng);
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data is Map<String, dynamic> ? data : {"reply": response.body, "action": "NONE"};
+    } else {
+      throw Exception("Backend error");
+    }
+  }
 
-    String reply = await _askAI(text, lat, lng);
+  void _send(String text) async {
+    print("SEND BUTTON PRESSED");
 
-    if (!mounted) return;
-
+    if (text.trim().isEmpty) return;
     setState(() {
-      _typing = false;
-
-      _msgs.add(_Message(
-        text: "📍 Your current location: $locationName",
-        isBot: true,
-      ));
-
-      _msgs.add(_Message(text: reply, isBot: true));
+      _msgs.add(_Message(text: text, isBot: false));
+      _typing = true;
     });
 
-  } catch (e) {
+    _ctrl.clear();
+    _scrollToBottom();
 
-  print("AI ERROR: $e");
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
 
-  setState(() {
-    _typing = false;
-    _msgs.add(_Message(
-      text: "Sorry, I couldn't connect to SafeHer AI.",
-      isBot: true,
-    ));
-  });
+      double lat = position.latitude;
+      double lng = position.longitude;
 
-}
+      String locationName = await _getLocationName(lat, lng);
 
-  _scrollToBottom();
-}
+      final res = await _askAI(text, lat, lng);
+      final reply = res["reply"]?.toString() ?? "SafeHer AI returned no response.";
+      final action = res["action"]?.toString() ?? "NONE";
+      final parameters = res["parameters"] is Map ? Map<String, dynamic>.from(res["parameters"]) : <String, dynamic>{};
+
+      if (!mounted) return;
+
+      setState(() {
+        _typing = false;
+
+        _msgs.add(_Message(
+          text: "📍 Your current location: $locationName",
+          isBot: true,
+        ));
+
+        _msgs.add(_Message(text: reply, isBot: true));
+      });
+
+      _handleChatbotAction(action, parameters);
+
+    } catch (e) {
+      print("AI ERROR: $e");
+      if (!mounted) return;
+      setState(() {
+        _typing = false;
+        _msgs.add(_Message(
+          text: "Sorry, I couldn't connect to SafeHer AI.",
+          isBot: true,
+        ));
+      });
+    }
+
+    _scrollToBottom();
+  }
 
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
@@ -581,9 +648,86 @@ print("LNG: ${position.longitude}");
 
   @override
   void dispose() {
+    _trackingTimer?.cancel();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+
+  Widget _buildTrackingBanner() {
+    return Container(
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [kPurple, Color(0xFF8E2DE2)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: kPurple.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const _PulseIndicator(),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Companion Tracking Active',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _trackingDestination.isNotEmpty
+                      ? 'Destination: $_trackingDestination'
+                      : 'Monitoring your path...',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.9),
+                    fontSize: 12,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          ElevatedButton(
+            onPressed: _stopChatbotTracking,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: kPurple,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+            child: const Text(
+              "I'm Safe",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -593,6 +737,7 @@ print("LNG: ${position.longitude}");
       body: SafeArea(
         child: Column(children: [
           _buildHeader(),
+          if (_isTrackingActive) _buildTrackingBanner(),
           Expanded(
             child: ListView.builder(
               controller: _scroll,
@@ -841,6 +986,71 @@ class _TypingBubbleState extends State<_TypingBubble>
           }),
         ),
       ),
+    );
+  }
+}
+
+class _PulseIndicator extends StatefulWidget {
+  const _PulseIndicator();
+
+  @override
+  State<_PulseIndicator> createState() => _PulseIndicatorState();
+}
+
+class _PulseIndicatorState extends State<_PulseIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.2 * (1 - _controller.value)),
+              ),
+            ),
+            Container(
+              width: 14,
+              height: 14,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.4 * (1 - _controller.value)),
+              ),
+            ),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.greenAccent,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -333,6 +333,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../screens/routes_screen.dart';
+import '../screens/guardians_screen.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -522,11 +523,19 @@ class HomePage extends StatelessWidget {
           title: 'AI Assistant',
           subtitle: 'Safety tips & guidance',
         ),
-        const _FeatureCard(
-          icon: Icons.location_on_rounded,
-          color: Color(0xFFFF4D8D),
-          title: 'Live Location',
-          subtitle: 'Share with trusted people',
+        _FeatureCard(
+          icon: Icons.people_outline_rounded,
+          color: const Color(0xFFFF4D8D),
+          title: 'Trusted Guardians',
+          subtitle: 'Manage safety circle',
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const GuardiansScreen(),
+              ),
+            );
+          },
         ),
         _FeatureCard(
           icon: Icons.route_rounded,
