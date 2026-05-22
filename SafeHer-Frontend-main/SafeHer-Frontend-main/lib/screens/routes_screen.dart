@@ -855,6 +855,14 @@ class _RoutesScreenState extends State<RoutesScreen> {
   String? currentSuburb;
   Timer? _liveSafetyTimer;
 
+  // Active Route Safety Agent states
+  bool isTracking = false;
+  String? activeSessionId;
+  Timer? _trackingTimer;
+  Timer? _countdownTimer;
+  int _countdownSeconds = 300;
+  bool _isSafetyCheckActive = false;
+
   @override
   void initState() {
     super.initState();
@@ -865,9 +873,519 @@ class _RoutesScreenState extends State<RoutesScreen> {
   @override
   void dispose() {
     _liveSafetyTimer?.cancel();
+    _trackingTimer?.cancel();
+    _countdownTimer?.cancel();
     sourceController.dispose();
     destinationController.dispose();
     super.dispose();
+  }
+
+  void startTripMonitoring() async {
+    if (currentLocation == null) return;
+    
+    final sessId = DateTime.now().millisecondsSinceEpoch.toString();
+    setState(() {
+      isTracking = true;
+      activeSessionId = sessId;
+      _isSafetyCheckActive = false;
+    });
+
+    try {
+      final selectedRoute = routes[selectedRouteIndex];
+      final response = await http.post(
+        Uri.parse("http://127.0.0.1:5000/api/monitoring/start"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+          "session_id": sessId,
+          "lat": currentLocation!.latitude,
+          "lon": currentLocation!.longitude,
+          "safety_score": currentSafetyScore ?? 100.0,
+          "route_details": {
+            "name": selectedRoute["name"] ?? "Route",
+            "safety_score": selectedRoute["safety_score"] ?? 100.0,
+            "distance": selectedRoute["distance"] ?? 0.0,
+            "duration": selectedRoute["duration"] ?? 0.0,
+            "suburbs": [currentSuburb ?? "Unknown"]
+          }
+        }),
+      );
+      print("Monitoring started: ${response.body}");
+    } catch (e) {
+      print("Error starting monitoring: $e");
+    }
+
+    _trackingTimer?.cancel();
+    _trackingTimer = Timer.periodic(const Duration(seconds: 12), (timer) async {
+      if (!isTracking) return;
+      
+      try {
+        Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        );
+        setState(() {
+          currentLocation = LatLng(position.latitude, position.longitude);
+        });
+        
+        await fetchLiveSafetyScore();
+      } catch (e) {
+        print("Error getting position: $e");
+      }
+
+      if (currentLocation == null) return;
+
+      try {
+        final response = await http.post(
+          Uri.parse("http://127.0.0.1:5000/api/monitoring/update"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
+            "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+            "session_id": activeSessionId,
+            "lat": currentLocation!.latitude,
+            "lon": currentLocation!.longitude,
+            "safety_score": currentSafetyScore ?? 100.0,
+          }),
+        );
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          final bool showSafeCheck = data["show_safe_check"] ?? false;
+          final String status = data["status"] ?? "active";
+
+          if (status == "emergency") {
+            _trackingTimer?.cancel();
+            _countdownTimer?.cancel();
+            setState(() {
+              _isSafetyCheckActive = false;
+            });
+            showEmergencyTriggeredDialog();
+          } else if (showSafeCheck && !_isSafetyCheckActive) {
+            triggerSafetyCheck();
+          }
+        }
+      } catch (e) {
+        print("Error updating monitoring: $e");
+      }
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("✨ Premium Safety Agent Monitoring Activated!"),
+        backgroundColor: kPurple,
+      ),
+    );
+  }
+
+  void triggerSafetyCheck() {
+    setState(() {
+      _isSafetyCheckActive = true;
+      _countdownSeconds = 300;
+    });
+
+    _countdownTimer?.cancel();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_countdownSeconds > 0) {
+        setState(() {
+          _countdownSeconds--;
+        });
+      } else {
+        timer.cancel();
+      }
+    });
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Timer.periodic(const Duration(seconds: 1), (t) {
+              if (!mounted || !_isSafetyCheckActive) {
+                t.cancel();
+                return;
+              }
+              setDialogState(() {});
+            });
+
+            final minutes = _countdownSeconds ~/ 60;
+            final seconds = _countdownSeconds % 60;
+            final timeStr = "$minutes:${seconds.toString().padLeft(2, '0')}";
+
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              title: Center(
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFDF2F2),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFFDE8E8), width: 4),
+                      ),
+                      child: const Icon(
+                        Icons.shield_outlined,
+                        color: Color(0xFFE74C3C),
+                        size: 40,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Are you safe?",
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: kText,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    "We noticed either a low safety score area or a movement anomaly.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: kSubtext, fontSize: 14),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    timeStr,
+                    style: const TextStyle(
+                      fontSize: 36,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFE74C3C),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "Remaining to confirm safety",
+                    style: kCaption,
+                  ),
+                ],
+              ),
+              actions: [
+                Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: () async {
+                          try {
+                            await http.post(
+                              Uri.parse("http://127.0.0.1:5000/api/monitoring/respond-safe"),
+                              headers: {"Content-Type": "application/json"},
+                              body: jsonEncode({
+                                "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+                                "session_id": activeSessionId,
+                              }),
+                            );
+                          } catch (e) {
+                            print("Error responding safe: $e");
+                          }
+                          
+                          _countdownTimer?.cancel();
+                          setState(() {
+                            _isSafetyCheckActive = false;
+                          });
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: const Text(
+                          "Yes, I am Safe",
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () {
+                          triggerManualSOS();
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: const Text(
+                          "No, Trigger SOS Now",
+                          style: TextStyle(
+                            color: Color(0xFFE74C3C),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void showEmergencyTriggeredDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: Center(
+            child: Column(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFF0F0),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.warning_amber_rounded,
+                    color: Color(0xFFE74C3C),
+                    size: 44,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "SOS ALERT TRIGGERED",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFE74C3C),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          content: const Text(
+            "Your trusted contacts have been alerted via SMS with your real-time coordinates. Emergency services are being notified.",
+            textAlign: TextAlign.center,
+            style: TextStyle(color: kText, fontSize: 14),
+          ),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kText,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: const Text("OK"),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void triggerManualSOS() async {
+    _trackingTimer?.cancel();
+    _countdownTimer?.cancel();
+    setState(() {
+      _isSafetyCheckActive = false;
+      isTracking = false;
+    });
+
+    try {
+      await http.post(
+        Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+          "lat": currentLocation?.latitude ?? 18.5204,
+          "lon": currentLocation?.longitude ?? 73.8567,
+        }),
+      );
+      showEmergencyTriggeredDialog();
+    } catch (e) {
+      print("Error triggering manual SOS: $e");
+    }
+  }
+
+  void finishTripMonitoring() {
+    _trackingTimer?.cancel();
+    _countdownTimer?.cancel();
+    setState(() {
+      _isSafetyCheckActive = false;
+    });
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext bc) {
+        int selectedRating = 5;
+        final TextEditingController feedbackController = TextEditingController();
+
+        return StatefulBuilder(
+          builder: (BuildContext context, setSheetState) {
+            return Container(
+              padding: EdgeInsets.only(
+                top: 24,
+                left: 24,
+                right: 24,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(30),
+                  topRight: Radius.circular(30),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 50,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "Trip Completed! 🌸",
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: kText,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    "Your feedback helps the SafeHer Learning Agent suggest safer routes for everyone.",
+                    style: TextStyle(color: kSubtext, fontSize: 13),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "Rate this Route's Safety",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: kText),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(5, (index) {
+                      final starVal = index + 1;
+                      return IconButton(
+                        icon: Icon(
+                          starVal <= selectedRating ? Icons.star_rounded : Icons.star_border_rounded,
+                          color: Colors.amber,
+                          size: 38,
+                        ),
+                        onPressed: () {
+                          setSheetState(() {
+                            selectedRating = starVal;
+                          });
+                        },
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "Describe any safety hazards (e.g. poor lighting, harassment, road closed)",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: kText),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: feedbackController,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                      hintText: "Write your review here...",
+                      filled: true,
+                      fillColor: kBg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kPink,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      onPressed: () async {
+                        final comment = feedbackController.text.trim();
+                        final selectedRoute = routes[selectedRouteIndex];
+
+                        try {
+                          await http.post(
+                            Uri.parse("http://127.0.0.1:5000/api/monitoring/complete"),
+                            headers: {"Content-Type": "application/json"},
+                            body: jsonEncode({
+                              "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
+                              "session_id": activeSessionId,
+                              "rating": selectedRating,
+                              "feedback_text": comment,
+                              "route_details": {
+                                "name": selectedRoute["name"] ?? "Route",
+                                "safety_score": selectedRoute["safety_score"] ?? 100.0,
+                                "distance": selectedRoute["distance"] ?? 0.0,
+                                "duration": selectedRoute["duration"] ?? 0.0,
+                                "start_suburb": currentSuburb ?? "Start suburb",
+                                "end_suburb": destinationController.text,
+                              }
+                            }),
+                          );
+                        } catch (e) {
+                          print("Error submitting feedback: $e");
+                        }
+
+                        setState(() {
+                          isTracking = false;
+                          activeSessionId = null;
+                        });
+
+                        Navigator.of(bc).pop();
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("💖 Thank you! Feedback processed by SafeHer AI Agent."),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        "Submit Feedback",
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   // ─────────────────────────────────────────
@@ -1178,16 +1696,99 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       const SizedBox(height: 18),
                     ],
 
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: loadingRoute ? null : loadRoute,
-                        icon: const Icon(Icons.navigation),
-                        label: loadingRoute
-                            ? const Text("Loading route...")
-                            : const Text("Get Directions"),
+                    if (isTracking) ...[
+                      // "Finish Trip & Give Feedback" button
+                      SizedBox(
+                        width: double.infinity,
+                        child: GestureDetector(
+                          onTap: finishTripMonitoring,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFE74C3C), Color(0xFFC0392B)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFE74C3C).withOpacity(0.35),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                )
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.stop_rounded, color: Colors.white),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Finish Trip & Give Feedback",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ] else ...[
+                      // "Get Directions" button
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: loadingRoute ? null : loadRoute,
+                          icon: const Icon(Icons.navigation),
+                          label: loadingRoute
+                              ? const Text("Loading route...")
+                              : const Text("Get Directions"),
+                        ),
+                      ),
+                      if (routes.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        // "Start Trip & Monitor" button
+                        SizedBox(
+                          width: double.infinity,
+                          child: GestureDetector(
+                            onTap: startTripMonitoring,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              decoration: BoxDecoration(
+                                gradient: kPinkPurpleGradient,
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: kPink.withOpacity(0.35),
+                                    blurRadius: 14,
+                                    offset: const Offset(0, 6),
+                                  )
+                                ],
+                              ),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.play_arrow_rounded, color: Colors.white),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    "Start Trip & Monitor",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
 
                     const SizedBox(height: 20),
 

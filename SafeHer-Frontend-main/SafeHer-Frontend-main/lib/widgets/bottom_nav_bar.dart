@@ -11,7 +11,7 @@ class BottomNavBar extends StatelessWidget {
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.shield_outlined, Icons.shield_rounded, 'SOS'),
     (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'AI Chat'),
-    (Icons.location_on_outlined, Icons.location_on_rounded, 'Location'),
+    (Icons.history_toggle_off_rounded, Icons.history_rounded, 'History'),
     (Icons.route_outlined, Icons.route_rounded, 'Routes'),
   ];
 
