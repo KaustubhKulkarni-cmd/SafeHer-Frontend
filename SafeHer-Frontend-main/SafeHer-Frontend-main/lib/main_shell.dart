@@ -5,6 +5,7 @@ import 'screens/ai_chat_screen.dart';
 import 'screens/location_screen.dart';
 import 'screens/routes_screen.dart';
 import 'screens/guardians_screen.dart';
+import 'screens/heatmap_screen.dart';
 import 'widgets/bottom_nav_bar.dart';
 
 class MainShell extends StatefulWidget {
@@ -25,13 +26,14 @@ class _MainShellState extends State<MainShell> {
     const GuardiansScreen(),
     const LocationScreen(),
     const RoutesScreen(),
+    const HeatmapScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 250),
+        duration: Duration(milliseconds: 250),
         transitionBuilder: (child, anim) =>
             FadeTransition(opacity: anim, child: child),
         child: KeyedSubtree(

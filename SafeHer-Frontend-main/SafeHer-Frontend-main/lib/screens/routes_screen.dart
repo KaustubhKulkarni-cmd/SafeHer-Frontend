@@ -8,20 +8,20 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
-//       backgroundColor: kBg,
+//       backgroundColor: context.kBg,
 //       body: SafeArea(
 //         child: Column(children: [
 //           const PageHeader(title: 'Safe Routes'),
 //           Expanded(
 //             child: SingleChildScrollView(
-//               padding: const EdgeInsets.all(20),
+//               padding: EdgeInsets.all(20),
 //               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 //                 _buildInputCard(),
-//                 const SizedBox(height: 16),
+//                 SizedBox(height: 16),
 //                 _buildRoutePreview(),
-//                 const SizedBox(height: 20),
-//                 const Text('Suggested Routes', style: kTitle),
-//                 const SizedBox(height: 12),
+//                 SizedBox(height: 20),
+//                 Text('Suggested Routes', style: context.kTitle),
+//                 SizedBox(height: 12),
 //                 _SafestRouteCard(
 //                   name: 'Via Main Street',
 //                   time: '12 min',
@@ -29,7 +29,7 @@
 //                   safetyPct: 92,
 //                   tags: const ['Well-lit', 'CCTV'],
 //                 ),
-//                 const SizedBox(height: 12),
+//                 SizedBox(height: 12),
 //                 _RouteCard(
 //                   name: 'Via Park Avenue',
 //                   time: '15 min',
@@ -37,7 +37,7 @@
 //                   safetyPct: 78,
 //                   tags: const ['Busy Street', 'Lit'],
 //                 ),
-//                 const SizedBox(height: 12),
+//                 SizedBox(height: 12),
 //                 _RouteCard(
 //                   name: 'Via Back Road',
 //                   time: '10 min',
@@ -45,7 +45,7 @@
 //                   safetyPct: 55,
 //                   tags: const ['Shortcut'],
 //                 ),
-//                 const SizedBox(height: 20),
+//                 SizedBox(height: 20),
 //               ]),
 //             ),
 //           ),
@@ -56,12 +56,12 @@
 
 //   Widget _buildInputCard() {
 //     return Container(
-//       padding: const EdgeInsets.all(16),
-//       decoration: kCardDecoration,
+//       padding: EdgeInsets.all(16),
+//       decoration: context.kCardDecoration,
 //       child: Column(children: [
 //         _RouteInputRow(dotColor: kPink, hint: 'Current Location'),
 //         Padding(
-//           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+//           padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
 //           child: Divider(color: kLightPurple, thickness: 1),
 //         ),
 //         _RouteInputRow(dotColor: kPurple, hint: 'Where are you going?'),
@@ -78,12 +78,12 @@
 //       ),
 //       child: Stack(children: [
 //         CustomPaint(size: Size.infinite, painter: _DashedRoutePainter()),
-//         const Center(
+//         Center(
 //           child: Column(mainAxisSize: MainAxisSize.min, children: [
 //             Icon(Icons.near_me_rounded, color: kPurple, size: 32),
 //             SizedBox(height: 8),
 //             Text('Route preview',
-//                 style: TextStyle(color: kSubtext, fontSize: 14, fontWeight: FontWeight.w500)),
+//                 style: TextStyle(color: context.kSubtext, fontSize: 14, fontWeight: FontWeight.w500)),
 //           ]),
 //         ),
 //       ]),
@@ -106,15 +106,15 @@
 //         height: 12,
 //         decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
 //       ),
-//       const SizedBox(width: 14),
+//       SizedBox(width: 14),
 //       Expanded(
 //         child: Container(
-//           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+//           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
 //           decoration: BoxDecoration(
-//             color: kBg,
+//             color: context.kBg,
 //             borderRadius: BorderRadius.circular(12),
 //           ),
-//           child: Text(hint, style: kCaption),
+//           child: Text(hint, style: context.kCaption),
 //         ),
 //       ),
 //     ]);
@@ -141,7 +141,7 @@
 //   Widget build(BuildContext context) {
 //     return Stack(clipBehavior: Clip.none, children: [
 //       Container(
-//         padding: const EdgeInsets.all(18),
+//         padding: EdgeInsets.all(18),
 //         decoration: BoxDecoration(
 //           color: Colors.white,
 //           borderRadius: BorderRadius.circular(18),
@@ -160,15 +160,15 @@
 //         top: -1,
 //         right: 20,
 //         child: Container(
-//           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-//           decoration: const BoxDecoration(
+//           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+//           decoration: BoxDecoration(
 //             gradient: kPinkPurpleGradient,
 //             borderRadius: BorderRadius.only(
 //               bottomLeft: Radius.circular(12),
 //               bottomRight: Radius.circular(12),
 //             ),
 //           ),
-//           child: const Row(mainAxisSize: MainAxisSize.min, children: [
+//           child: Row(mainAxisSize: MainAxisSize.min, children: [
 //             Icon(Icons.star_rounded, color: Colors.white, size: 14),
 //             SizedBox(width: 4),
 //             Text('Safest',
@@ -199,8 +199,8 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     return Container(
-//       padding: const EdgeInsets.all(18),
-//       decoration: kCardDecoration,
+//       padding: EdgeInsets.all(18),
+//       decoration: context.kCardDecoration,
 //       child: _RouteCardContent(
 //         name: name,
 //         time: time,
@@ -229,32 +229,32 @@
 //   });
 
 //   Color get _safetyColor {
-//     if (safetyPct >= 80) return const Color(0xFF27AE60);
-//     if (safetyPct >= 60) return const Color(0xFFF39C12);
-//     return const Color(0xFFE74C3C);
+//     if (safetyPct >= 80) return Color(0xFF27AE60);
+//     if (safetyPct >= 60) return Color(0xFFF39C12);
+//     return Color(0xFFE74C3C);
 //   }
 
 //   @override
 //   Widget build(BuildContext context) {
 //     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 //       Row(children: [
-//         const Icon(Icons.route_rounded, color: kText, size: 22),
-//         const SizedBox(width: 10),
+//         Icon(Icons.route_rounded, color: context.kText, size: 22),
+//         SizedBox(width: 10),
 //         Text(name,
-//             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: kText)),
+//             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: context.kText)),
 //         const Spacer(),
 //         Text('$safetyPct%',
 //             style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: _safetyColor)),
 //       ]),
-//       const SizedBox(height: 8),
+//       SizedBox(height: 8),
 //       Row(children: [
-//         const Icon(Icons.access_time_rounded, size: 15, color: kSubtext),
-//         const SizedBox(width: 5),
-//         Text(time, style: kCaption),
-//         const SizedBox(width: 14),
-//         Text(distance, style: kCaption),
+//         Icon(Icons.access_time_rounded, size: 15, color: context.kSubtext),
+//         SizedBox(width: 5),
+//         Text(time, style: context.kCaption),
+//         SizedBox(width: 14),
+//         Text(distance, style: context.kCaption),
 //       ]),
-//       const SizedBox(height: 10),
+//       SizedBox(height: 10),
 //       Wrap(spacing: 8, children: tags.map((t) => PillTag(t)).toList()),
 //     ]);
 //   }
@@ -357,7 +357,7 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
-//       backgroundColor: kBg,
+//       backgroundColor: context.kBg,
 //       body: SafeArea(
 //         child: Column(children: [
 
@@ -365,22 +365,22 @@
 
 //           Expanded(
 //             child: SingleChildScrollView(
-//               padding: const EdgeInsets.all(20),
+//               padding: EdgeInsets.all(20),
 //               child: Column(
 //                 crossAxisAlignment: CrossAxisAlignment.start,
 //                 children: [
 
 //                   _buildInputCard(),
 
-//                   const SizedBox(height: 16),
+//                   SizedBox(height: 16),
 
 //                   _buildRoutePreview(),
 
-//                   const SizedBox(height: 20),
+//                   SizedBox(height: 20),
 
-//                   const Text('Suggested Routes', style: kTitle),
+//                   Text('Suggested Routes', style: context.kTitle),
 
-//                   const SizedBox(height: 12),
+//                   SizedBox(height: 12),
 
 //                   const _SafestRouteCard(
 //                     name: 'Safest Route',
@@ -390,7 +390,7 @@
 //                     tags: ['Well-lit', 'CCTV'],
 //                   ),
 
-//                   const SizedBox(height: 12),
+//                   SizedBox(height: 12),
 
 //                   const _RouteCard(
 //                     name: 'Alternate Route',
@@ -400,7 +400,7 @@
 //                     tags: ['Busy Street', 'Lit'],
 //                   ),
 
-//                   const SizedBox(height: 12),
+//                   SizedBox(height: 12),
 
 //                   const _RouteCard(
 //                     name: 'Shortest Route',
@@ -421,14 +421,14 @@
 
 //   Widget _buildInputCard() {
 //     return Container(
-//       padding: const EdgeInsets.all(16),
-//       decoration: kCardDecoration,
+//       padding: EdgeInsets.all(16),
+//       decoration: context.kCardDecoration,
 //       child: Column(children: [
 
 //         _RouteInputRow(dotColor: kPink, hint: 'Current Location'),
 
 //         Padding(
-//           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+//           padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
 //           child: Divider(color: kLightPurple, thickness: 1),
 //         ),
 
@@ -465,14 +465,14 @@
 //                   point: startLocation,
 //                   width: 40,
 //                   height: 40,
-//                   child: const Icon(Icons.my_location, color: Colors.blue),
+//                   child: Icon(Icons.my_location, color: Colors.blue),
 //                 ),
 
 //                 Marker(
 //                   point: endLocation,
 //                   width: 40,
 //                   height: 40,
-//                   child: const Icon(Icons.location_on, color: Colors.red),
+//                   child: Icon(Icons.location_on, color: Colors.red),
 //                 ),
 
 //               ],
@@ -515,15 +515,15 @@
 //             color: dotColor,
 //           ),
 //         ),
-//         const SizedBox(width: 14),
+//         SizedBox(width: 14),
 //         Expanded(
 //           child: Container(
-//             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+//             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
 //             decoration: BoxDecoration(
-//               color: kBg,
+//               color: context.kBg,
 //               borderRadius: BorderRadius.circular(12),
 //             ),
-//             child: Text(hint, style: kCaption),
+//             child: Text(hint, style: context.kCaption),
 //           ),
 //         ),
 //       ],
@@ -549,21 +549,21 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     return Container(
-//       padding: const EdgeInsets.all(18),
-//       decoration: kCardDecoration,
+//       padding: EdgeInsets.all(18),
+//       decoration: context.kCardDecoration,
 //       child: Column(
 //         crossAxisAlignment: CrossAxisAlignment.start,
 //         children: [
 //           Row(
 //             children: [
-//               const Icon(Icons.route_rounded, color: kText),
-//               const SizedBox(width: 10),
-//               Text(name, style: kTitle),
+//               Icon(Icons.route_rounded, color: context.kText),
+//               SizedBox(width: 10),
+//               Text(name, style: context.kTitle),
 //               const Spacer(),
 //               Text("$safetyPct%"),
 //             ],
 //           ),
-//           const SizedBox(height: 6),
+//           SizedBox(height: 6),
 //           Text("$time • $distance"),
 //         ],
 //       ),
@@ -601,12 +601,12 @@
 //           right: 10,
 //           top: 0,
 //           child: Container(
-//             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-//             decoration: const BoxDecoration(
+//             padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+//             decoration: BoxDecoration(
 //               color: Colors.pink,
 //               borderRadius: BorderRadius.all(Radius.circular(10)),
 //             ),
-//             child: const Text(
+//             child: Text(
 //               "Safest",
 //               style: TextStyle(color: Colors.white, fontSize: 12),
 //             ),
@@ -705,7 +705,7 @@
 //   Widget build(BuildContext context) {
 
 //     return Scaffold(
-//       backgroundColor: kBg,
+//       backgroundColor: context.kBg,
 
 //       body: SafeArea(
 //         child: Column(
@@ -715,18 +715,18 @@
 
 //             Expanded(
 //               child: Padding(
-//                 padding: const EdgeInsets.all(20),
+//                 padding: EdgeInsets.all(20),
 //                 child: Column(
 //                   children: [
 
 //                     _buildRoutePreview(),
 
-//                     const SizedBox(height: 16),
+//                     SizedBox(height: 16),
 
 //                     ElevatedButton.icon(
 //                       onPressed: loadRoute,
-//                       icon: const Icon(Icons.navigation),
-//                       label: const Text("Get Directions"),
+//                       icon: Icon(Icons.navigation),
+//                       label: Text("Get Directions"),
 //                     ),
 
 //                   ],
@@ -743,7 +743,7 @@
 //   Widget _buildRoutePreview() {
 
 //     if (currentLocation == null) {
-//       return const Center(
+//       return Center(
 //         child: CircularProgressIndicator(),
 //       );
 //     }
@@ -777,7 +777,7 @@
 //                   point: currentLocation!,
 //                   width: 40,
 //                   height: 40,
-//                   child: const Icon(
+//                   child: Icon(
 //                     Icons.my_location,
 //                     color: Colors.blue,
 //                     size: 35,
@@ -788,7 +788,7 @@
 //                   point: destination,
 //                   width: 40,
 //                   height: 40,
-//                   child: const Icon(
+//                   child: Icon(
 //                     Icons.location_on,
 //                     color: Colors.red,
 //                     size: 35,
@@ -863,6 +863,26 @@ class _RoutesScreenState extends State<RoutesScreen> {
   int _countdownSeconds = 300;
   bool _isSafetyCheckActive = false;
 
+  final MapController _mapController = MapController();
+
+  void _zoomIn() {
+    try {
+      final currentZoom = _mapController.camera.zoom;
+      _mapController.move(_mapController.camera.center, currentZoom + 1);
+    } catch (e) {
+      print("Zoom in error: $e");
+    }
+  }
+
+  void _zoomOut() {
+    try {
+      final currentZoom = _mapController.camera.zoom;
+      _mapController.move(_mapController.camera.center, currentZoom - 1);
+    } catch (e) {
+      print("Zoom out error: $e");
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -916,7 +936,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
     }
 
     _trackingTimer?.cancel();
-    _trackingTimer = Timer.periodic(const Duration(seconds: 12), (timer) async {
+    _trackingTimer = Timer.periodic(Duration(seconds: 12), (timer) async {
       if (!isTracking) return;
       
       try {
@@ -969,7 +989,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text("✨ Premium Safety Agent Monitoring Activated!"),
         backgroundColor: kPurple,
       ),
@@ -983,7 +1003,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
     });
 
     _countdownTimer?.cancel();
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (_countdownSeconds > 0) {
         setState(() {
           _countdownSeconds--;
@@ -999,7 +1019,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
       builder: (BuildContext dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            Timer.periodic(const Duration(seconds: 1), (t) {
+            Timer.periodic(Duration(seconds: 1), (t) {
               if (!mounted || !_isSafetyCheckActive) {
                 t.cancel();
                 return;
@@ -1018,25 +1038,25 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 child: Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFDF2F2),
+                        color: Color(0xFFFDF2F2),
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFFDE8E8), width: 4),
+                        border: Border.all(color: Color(0xFFFDE8E8), width: 4),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.shield_outlined,
                         color: Color(0xFFE74C3C),
                         size: 40,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
+                    SizedBox(height: 16),
+                    Text(
                       "Are you safe?",
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
                   ],
@@ -1045,24 +1065,24 @@ class _RoutesScreenState extends State<RoutesScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     "We noticed either a low safety score area or a movement anomaly.",
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: kSubtext, fontSize: 14),
+                    style: TextStyle(color: context.kSubtext, fontSize: 14),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   Text(
                     timeStr,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFE74C3C),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
+                  SizedBox(height: 4),
+                  Text(
                     "Remaining to confirm safety",
-                    style: kCaption,
+                    style: context.kCaption,
                   ),
                 ],
               ),
@@ -1078,7 +1098,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: EdgeInsets.symmetric(vertical: 14),
                         ),
                         onPressed: () async {
                           try {
@@ -1100,13 +1120,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
                           });
                           Navigator.of(dialogContext).pop();
                         },
-                        child: const Text(
+                        child: Text(
                           "Yes, I am Safe",
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
                       child: TextButton(
@@ -1114,7 +1134,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                           triggerManualSOS();
                           Navigator.of(dialogContext).pop();
                         },
-                        child: const Text(
+                        child: Text(
                           "No, Trigger SOS Now",
                           style: TextStyle(
                             color: Color(0xFFE74C3C),
@@ -1145,19 +1165,19 @@ class _RoutesScreenState extends State<RoutesScreen> {
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
                     color: Color(0xFFFFF0F0),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.warning_amber_rounded,
                     color: Color(0xFFE74C3C),
                     size: 44,
                   ),
                 ),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 16),
+                Text(
                   "SOS ALERT TRIGGERED",
                   style: TextStyle(
                     fontSize: 20,
@@ -1168,24 +1188,24 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ],
             ),
           ),
-          content: const Text(
+          content: Text(
             "Your trusted contacts have been alerted via SMS with your real-time coordinates. Emergency services are being notified.",
             textAlign: TextAlign.center,
-            style: TextStyle(color: kText, fontSize: 14),
+            style: TextStyle(color: context.kText, fontSize: 14),
           ),
           actions: [
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: kText,
+                  backgroundColor: context.kText,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
-                child: const Text("OK"),
+                child: Text("OK"),
               ),
             ),
           ],
@@ -1242,7 +1262,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 right: 24,
                 bottom: MediaQuery.of(context).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(30),
@@ -1263,26 +1283,26 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
+                  SizedBox(height: 20),
+                  Text(
                     "Trip Completed! 🌸",
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: kText,
+                      color: context.kText,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  const Text(
+                  SizedBox(height: 6),
+                  Text(
                     "Your feedback helps the SafeHer Learning Agent suggest safer routes for everyone.",
-                    style: TextStyle(color: kSubtext, fontSize: 13),
+                    style: TextStyle(color: context.kSubtext, fontSize: 13),
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
+                  SizedBox(height: 20),
+                  Text(
                     "Rate this Route's Safety",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: kText),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: context.kText),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
@@ -1301,26 +1321,26 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       );
                     }),
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
+                  SizedBox(height: 20),
+                  Text(
                     "Describe any safety hazards (e.g. poor lighting, harassment, road closed)",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: kText),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: context.kText),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   TextField(
                     controller: feedbackController,
                     maxLines: 3,
                     decoration: InputDecoration(
                       hintText: "Write your review here...",
                       filled: true,
-                      fillColor: kBg,
+                      fillColor: context.kBg,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                         borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -1330,7 +1350,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: EdgeInsets.symmetric(vertical: 16),
                       ),
                       onPressed: () async {
                         final comment = feedbackController.text.trim();
@@ -1367,13 +1387,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         Navigator.of(bc).pop();
 
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          SnackBar(
                             content: Text("💖 Thank you! Feedback processed by SafeHer AI Agent."),
                             backgroundColor: Colors.green,
                           ),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         "Submit Feedback",
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                       ),
@@ -1424,7 +1444,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
     fetchLiveSafetyScore();
 
     // Periodically fetch safety score every 10 seconds
-    _liveSafetyTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+    _liveSafetyTimer = Timer.periodic(Duration(seconds: 10), (timer) {
       fetchLiveSafetyScore();
     });
   }
@@ -1597,7 +1617,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
       // Show elegant SnackBar error
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
               "Failed to resolve route coordinates. Please verify addresses.",
             ),
@@ -1658,7 +1678,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: context.kBg,
 
       body: SafeArea(
         child: Column(
@@ -1667,33 +1687,33 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 child: Column(
                   children: [
                     _buildInputCard(),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
                     _buildMapPreview(),
 
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
                     if (routes.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      const Align(
+                      SizedBox(height: 8),
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
                           'Suggested Routes',
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: kText,
+                            color: context.kText,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       _buildRouteSwitcherList(),
-                      const SizedBox(height: 18),
+                      SizedBox(height: 18),
                     ],
 
                     if (isTracking) ...[
@@ -1703,9 +1723,9 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         child: GestureDetector(
                           onTap: finishTripMonitoring,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            padding: EdgeInsets.symmetric(vertical: 16),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: [Color(0xFFE74C3C), Color(0xFFC0392B)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
@@ -1713,13 +1733,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
                               borderRadius: BorderRadius.circular(30),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFFE74C3C).withOpacity(0.35),
+                                  color: Color(0xFFE74C3C).withOpacity(0.35),
                                   blurRadius: 14,
-                                  offset: const Offset(0, 6),
+                                  offset: Offset(0, 6),
                                 )
                               ],
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.stop_rounded, color: Colors.white),
@@ -1743,21 +1763,21 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           onPressed: loadingRoute ? null : loadRoute,
-                          icon: const Icon(Icons.navigation),
+                          icon: Icon(Icons.navigation),
                           label: loadingRoute
-                              ? const Text("Loading route...")
-                              : const Text("Get Directions"),
+                              ? Text("Loading route...")
+                              : Text("Get Directions"),
                         ),
                       ),
                       if (routes.isNotEmpty) ...[
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         // "Start Trip & Monitor" button
                         SizedBox(
                           width: double.infinity,
                           child: GestureDetector(
                             onTap: startTripMonitoring,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              padding: EdgeInsets.symmetric(vertical: 16),
                               decoration: BoxDecoration(
                                 gradient: kPinkPurpleGradient,
                                 borderRadius: BorderRadius.circular(30),
@@ -1765,11 +1785,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
                                   BoxShadow(
                                     color: kPink.withOpacity(0.35),
                                     blurRadius: 14,
-                                    offset: const Offset(0, 6),
+                                    offset: Offset(0, 6),
                                   )
                                 ],
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.play_arrow_rounded, color: Colors.white),
@@ -1790,7 +1810,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       ],
                     ],
 
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     _buildCrimeSummaryCard(),
                   ],
@@ -1809,9 +1829,9 @@ class _RoutesScreenState extends State<RoutesScreen> {
   Widget _buildCrimeSummaryCard() {
     if (loadingCrime) {
       return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: kCardDecoration,
-        child: const Center(
+        padding: EdgeInsets.all(20),
+        decoration: context.kCardDecoration,
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1827,7 +1847,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
               Text(
                 "Analyzing route crime intelligence...",
                 style: TextStyle(
-                  color: kSubtext,
+                  color: context.kSubtext,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1840,24 +1860,24 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     if (crimeSummary == null) {
       return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: kCardDecoration,
+        padding: EdgeInsets.all(16),
+        decoration: context.kCardDecoration,
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
                 color: kLightPurple,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.shield_outlined,
                 color: kPurple,
                 size: 20,
               ),
             ),
-            const SizedBox(width: 14),
-            const Expanded(
+            SizedBox(width: 14),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1866,13 +1886,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: kText,
+                      color: context.kText,
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     "Enter your destination to fetch real-time route analytics and crime reports.",
-                    style: TextStyle(fontSize: 12, color: kSubtext),
+                    style: TextStyle(fontSize: 12, color: context.kSubtext),
                   ),
                 ],
               ),
@@ -1894,37 +1914,37 @@ class _RoutesScreenState extends State<RoutesScreen> {
     IconData ratingIcon;
 
     if (overallRating == "Caution Advised") {
-      ratingColor = const Color(0xFFE74C3C);
+      ratingColor = Color(0xFFE74C3C);
       ratingIcon = Icons.warning_rounded;
     } else if (overallRating == "Moderate Safety") {
-      ratingColor = const Color(0xFFF39C12);
+      ratingColor = Color(0xFFF39C12);
       ratingIcon = Icons.info_outline_rounded;
     } else {
-      ratingColor = const Color(0xFF27AE60);
+      ratingColor = Color(0xFF27AE60);
       ratingIcon = Icons.verified_user_rounded;
     }
 
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: kCardDecoration,
+      padding: EdgeInsets.all(20),
+      decoration: context.kCardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.analytics_outlined, color: kPurple, size: 22),
-              const SizedBox(width: 8),
-              const Text(
+              Icon(Icons.analytics_outlined, color: kPurple, size: 22),
+              SizedBox(width: 8),
+              Text(
                 "Crime & Safety Report",
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
-                  color: kText,
+                  color: context.kText,
                 ),
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 4,
                 ),
@@ -1936,7 +1956,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(ratingIcon, color: ratingColor, size: 13),
-                    const SizedBox(width: 4),
+                    SizedBox(width: 4),
                     Text(
                       overallRating,
                       style: TextStyle(
@@ -1950,18 +1970,18 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             "Travel Hour Period: $timePeriod",
-            style: const TextStyle(
-              color: kSubtext,
+            style: TextStyle(
+              color: context.kSubtext,
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           const Divider(height: 1, color: Color(0xFFF2EDF8)),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           // Suburb stats side by side
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1970,38 +1990,38 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "START SUBURB",
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: kSubtext,
+                        color: context.kSubtext,
                         letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       startArea["name"] ?? "Start Location",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       "${startArea['distance_km']} km away",
-                      style: const TextStyle(fontSize: 11, color: kSubtext),
+                      style: TextStyle(fontSize: 11, color: context.kSubtext),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Text(
                       "Total Crimes: ${startArea['total_crimes']}",
-                      style: const TextStyle(fontSize: 12, color: kText),
+                      style: TextStyle(fontSize: 12, color: context.kText),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       "$timePeriod: ${startArea['period_crimes']} cases",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: kPurple,
@@ -2010,44 +2030,44 @@ class _RoutesScreenState extends State<RoutesScreen> {
                   ],
                 ),
               ),
-              Container(height: 80, width: 1, color: const Color(0xFFF2EDF8)),
-              const SizedBox(width: 16),
+              Container(height: 80, width: 1, color: Color(0xFFF2EDF8)),
+              SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       "DESTINATION SUBURB",
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
-                        color: kSubtext,
+                        color: context.kSubtext,
                         letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: 4),
                     Text(
                       endArea["name"] ?? "Destination",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       "${endArea['distance_km']} km away",
-                      style: const TextStyle(fontSize: 11, color: kSubtext),
+                      style: TextStyle(fontSize: 11, color: context.kSubtext),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Text(
                       "Total Crimes: ${endArea['total_crimes']}",
-                      style: const TextStyle(fontSize: 12, color: kText),
+                      style: TextStyle(fontSize: 12, color: context.kText),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 2),
                     Text(
                       "$timePeriod: ${endArea['period_crimes']} cases",
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: kPurple,
@@ -2058,19 +2078,19 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           // Crime Categories Pills
           if (breakdown.isNotEmpty) ...[
-            const Text(
+            Text(
               "TOP ROUTE INCIDENT TYPES",
               style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
-                color: kSubtext,
+                color: context.kSubtext,
                 letterSpacing: 0.5,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Wrap(
               spacing: 6,
               runSpacing: 6,
@@ -2082,20 +2102,20 @@ class _RoutesScreenState extends State<RoutesScreen> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
           ],
           // Tip alert
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: overallRating == "Caution Advised"
-                  ? const Color(0xFFFFF5F5)
-                  : const Color(0xFFF6FDF9),
+                  ? Color(0xFFFFF5F5)
+                  : Color(0xFFF6FDF9),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: overallRating == "Caution Advised"
-                    ? const Color(0xFFFFD8D8)
-                    : const Color(0xFFE1F7EC),
+                    ? Color(0xFFFFD8D8)
+                    : Color(0xFFE1F7EC),
               ),
             ),
             child: Row(
@@ -2106,19 +2126,19 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       ? Icons.warning_amber_rounded
                       : Icons.lightbulb_outline_rounded,
                   color: overallRating == "Caution Advised"
-                      ? const Color(0xFFE74C3C)
-                      : const Color(0xFF27AE60),
+                      ? Color(0xFFE74C3C)
+                      : Color(0xFF27AE60),
                   size: 18,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     tip,
                     style: TextStyle(
                       fontSize: 12,
                       color: overallRating == "Caution Advised"
-                          ? const Color(0xFFC0392B)
-                          : const Color(0xFF2E7D32),
+                          ? Color(0xFFC0392B)
+                          : Color(0xFF2E7D32),
                       fontWeight: FontWeight.w500,
                       height: 1.4,
                     ),
@@ -2140,8 +2160,8 @@ class _RoutesScreenState extends State<RoutesScreen> {
   // ─────────────────────────────────────────
   Widget _buildInputCard() {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: kCardDecoration,
+      padding: EdgeInsets.all(16),
+      decoration: context.kCardDecoration,
       child: Column(
         children: [
           Row(
@@ -2149,21 +2169,21 @@ class _RoutesScreenState extends State<RoutesScreen> {
               Container(
                 width: 12,
                 height: 12,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Colors.blue,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: TextField(
                   controller: sourceController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: kText,
+                    color: context.kText,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: "Enter source address",
                     border: InputBorder.none,
                     isDense: true,
@@ -2176,12 +2196,12 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
               IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                constraints: BoxConstraints(),
                 icon: Icon(
                   Icons.my_location_rounded,
                   color: sourceController.text == "Current Location"
                       ? Colors.blue
-                      : kSubtext,
+                      : context.kSubtext,
                   size: 20,
                 ),
                 onPressed: () {
@@ -2194,7 +2214,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 20),
+            padding: EdgeInsets.symmetric(vertical: 8, horizontal: 20),
             child: Divider(color: kLightPurple.withOpacity(0.5), thickness: 1),
           ),
           Row(
@@ -2202,21 +2222,21 @@ class _RoutesScreenState extends State<RoutesScreen> {
               Container(
                 width: 12,
                 height: 12,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: kPink,
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: TextField(
                   controller: destinationController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: kText,
+                    color: context.kText,
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: "Enter destination",
                     border: InputBorder.none,
                     isDense: true,
@@ -2244,7 +2264,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
           point: currentLocation!,
           width: 40,
           height: 40,
-          child: const Icon(Icons.my_location, color: Colors.blue, size: 34),
+          child: Icon(Icons.my_location, color: Colors.blue, size: 34),
         ),
       );
     }
@@ -2256,7 +2276,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
           point: sourceLocation!,
           width: 40,
           height: 40,
-          child: const Icon(
+          child: Icon(
             Icons.trip_origin_rounded,
             color: Colors.blue,
             size: 26,
@@ -2272,7 +2292,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
           point: destination!,
           width: 40,
           height: 40,
-          child: const Icon(Icons.location_on, color: Colors.red, size: 34),
+          child: Icon(Icons.location_on, color: Colors.red, size: 34),
         ),
       );
     }
@@ -2308,7 +2328,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                       ),
                     ],
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.local_police_rounded,
                     color: Colors.indigo,
                     size: 18,
@@ -2329,7 +2349,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
   // ─────────────────────────────────────────
   Widget _buildMapPreview() {
     if (currentLocation == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator());
     }
 
     return Container(
@@ -2342,6 +2362,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
         child: Stack(
           children: [
             FlutterMap(
+              mapController: _mapController,
               options: MapOptions(
                 initialCenter: sourceLocation ?? currentLocation!,
                 initialZoom: 14,
@@ -2360,6 +2381,33 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
             // Glowing Live Safety Widget Floating on the Top-Right of Map
             Positioned(top: 12, right: 12, child: _buildLiveSafetyBadge()),
+
+            // Zoom Controls
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: Column(
+                children: [
+                  FloatingActionButton(
+                    heroTag: "routesZoomIn",
+                    mini: true,
+                    backgroundColor: Colors.white,
+                    elevation: 4,
+                    child: Icon(Icons.add, color: kPurple),
+                    onPressed: _zoomIn,
+                  ),
+                  SizedBox(height: 8),
+                  FloatingActionButton(
+                    heroTag: "routesZoomOut",
+                    mini: true,
+                    backgroundColor: Colors.white,
+                    elevation: 4,
+                    child: Icon(Icons.remove, color: kPurple),
+                    onPressed: _zoomOut,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -2370,22 +2418,22 @@ class _RoutesScreenState extends State<RoutesScreen> {
   // Glowing Live Safety Score Badge
   // ─────────────────────────────────────────
   Widget _buildLiveSafetyBadge() {
-    if (currentLocation == null) return const SizedBox.shrink();
+    if (currentLocation == null) return SizedBox.shrink();
 
     final score = currentSafetyScore ?? 85.0;
     final suburb = currentSuburb ?? "Determining Suburb...";
 
     Color ratingColor;
     if (score >= 80.0) {
-      ratingColor = const Color(0xFF27AE60);
+      ratingColor = Color(0xFF27AE60);
     } else if (score >= 60.0) {
-      ratingColor = const Color(0xFFF39C12);
+      ratingColor = Color(0xFFF39C12);
     } else {
-      ratingColor = const Color(0xFFE74C3C);
+      ratingColor = Color(0xFFE74C3C);
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(16),
@@ -2395,7 +2443,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
             color: ratingColor.withOpacity(0.25),
             blurRadius: 12,
             spreadRadius: 1,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -2407,7 +2455,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildPulseDot(ratingColor),
-              const SizedBox(width: 6),
+              SizedBox(width: 6),
               Text(
                 "LIVE SCORE",
                 style: TextStyle(
@@ -2419,7 +2467,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             "${score.round()}%",
             style: TextStyle(
@@ -2429,13 +2477,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
               height: 1.0,
             ),
           ),
-          const SizedBox(height: 2),
+          SizedBox(height: 2),
           Text(
             suburb,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w800,
-              color: kText,
+              color: context.kText,
             ),
           ),
         ],
@@ -2449,7 +2497,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
   Widget _buildPulseDot(Color color) {
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.35, end: 1.0),
-      duration: const Duration(milliseconds: 1100),
+      duration: Duration(milliseconds: 1100),
       builder: (context, value, child) {
         return Opacity(
           opacity: value,
@@ -2484,16 +2532,16 @@ class _RoutesScreenState extends State<RoutesScreen> {
     Color baseColor;
     switch (index) {
       case 1:
-        baseColor = const Color(0xFFF39C12); // Radiant Coral-Orange
+        baseColor = Color(0xFFF39C12); // Radiant Coral-Orange
         break;
       case 2:
-        baseColor = const Color(0xFF27AE60); // Emerald Green
+        baseColor = Color(0xFF27AE60); // Emerald Green
         break;
       case 3:
-        baseColor = const Color(0xFF8E44AD); // Deep Purple
+        baseColor = Color(0xFF8E44AD); // Deep Purple
         break;
       default:
-        baseColor = const Color(0xFFE91E63); // Radiant Pink/Rose
+        baseColor = Color(0xFFE91E63); // Radiant Pink/Rose
     }
 
     return isSelected ? baseColor : baseColor.withOpacity(0.35);
@@ -2556,7 +2604,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: routes.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      separatorBuilder: (context, index) => SizedBox(height: 12),
       itemBuilder: (context, index) {
         final route = routes[index];
         final isSelected = index == selectedRouteIndex;
@@ -2575,11 +2623,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
         Color scoreColor;
         if (safetyScore >= 80.0) {
-          scoreColor = const Color(0xFF27AE60);
+          scoreColor = Color(0xFF27AE60);
         } else if (safetyScore >= 60.0) {
-          scoreColor = const Color(0xFFF39C12);
+          scoreColor = Color(0xFFF39C12);
         } else {
-          scoreColor = const Color(0xFFE74C3C);
+          scoreColor = Color(0xFFE74C3C);
         }
 
         Color routeColor = _getRouteColor(index, true, isSafest);
@@ -2596,7 +2644,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
             clipBehavior: Clip.none,
             children: [
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
@@ -2612,7 +2660,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                           ? routeColor.withOpacity(0.15)
                           : Colors.black.withOpacity(0.04),
                       blurRadius: 12,
-                      offset: const Offset(0, 3),
+                      offset: Offset(0, 3),
                     ),
                   ],
                 ),
@@ -2622,13 +2670,13 @@ class _RoutesScreenState extends State<RoutesScreen> {
                     Row(
                       children: [
                         Icon(Icons.route_rounded, color: routeColor, size: 22),
-                        const SizedBox(width: 10),
+                        SizedBox(width: 10),
                         Text(
                           isSafest ? "Safest Route" : "Alternate Route $index",
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: 15,
-                            color: kText,
+                            color: context.kText,
                           ),
                         ),
                         const Spacer(),
@@ -2642,27 +2690,27 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.access_time_rounded,
                           size: 15,
-                          color: kSubtext,
+                          color: context.kSubtext,
                         ),
-                        const SizedBox(width: 5),
-                        Text(durationStr, style: kCaption),
-                        const SizedBox(width: 14),
-                        const Icon(
+                        SizedBox(width: 5),
+                        Text(durationStr, style: context.kCaption),
+                        SizedBox(width: 14),
+                        Icon(
                           Icons.map_outlined,
                           size: 15,
-                          color: kSubtext,
+                          color: context.kSubtext,
                         ),
-                        const SizedBox(width: 5),
-                        Text(distanceStr, style: kCaption),
+                        SizedBox(width: 5),
+                        Text(distanceStr, style: context.kCaption),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,
@@ -2675,11 +2723,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         PillTag(
                           "$crimes crimes recently",
                           bg: crimes > 20
-                              ? const Color(0xFFFFF0F0)
-                              : const Color(0xFFEBFDF3),
+                              ? Color(0xFFFFF0F0)
+                              : Color(0xFFEBFDF3),
                           fg: crimes > 20
-                              ? const Color(0xFFC0392B)
-                              : const Color(0xFF27AE60),
+                              ? Color(0xFFC0392B)
+                              : Color(0xFF27AE60),
                         ),
                       ],
                     ),
@@ -2691,7 +2739,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                   top: -1,
                   right: 20,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 6,
                     ),
@@ -2706,7 +2754,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         bottomRight: Radius.circular(12),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(

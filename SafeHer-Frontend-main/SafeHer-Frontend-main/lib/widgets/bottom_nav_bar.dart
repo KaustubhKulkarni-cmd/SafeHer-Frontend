@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -14,61 +15,93 @@ class BottomNavBar extends StatelessWidget {
     (Icons.people_outline_rounded, Icons.people_rounded, 'Guardians'),
     (Icons.history_toggle_off_rounded, Icons.history_rounded, 'History'),
     (Icons.route_outlined, Icons.route_rounded, 'Routes'),
+    (Icons.map_outlined, Icons.map_rounded, 'Heatmap'),
   ];
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 20, offset: Offset(0, -4))],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          height: 62,
-          child: Row(
-            children: List.generate(_items.length, (i) {
-              final sel = current == i;
-              final isHome = i == 0;
+    return ClipRRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.85),
+            border: Border(top: BorderSide(color: Colors.white.withOpacity(0.5), width: 1)),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: Offset(0, -4)),
+            ],
+          ),
+          child: SafeArea(
+            child: SizedBox(
+              height: 60, // Reduced height
+              child: Row(
+                children: List.generate(_items.length, (i) {
+                  final sel = current == i;
+                  final isHome = i == 0;
 
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  behavior: HitTestBehavior.opaque,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (isHome && sel)
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            gradient: kPinkPurpleGradient,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(_items[i].$2, color: Colors.white, size: 24),
-                        )
-                      else ...[
-                        Icon(
-                          sel ? _items[i].$2 : _items[i].$1,
-                          size: 22,
-                          color: sel ? kPink : kSubtext,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _items[i].$3,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
-                            color: sel ? kPink : kSubtext,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              );
-            }),
+                  return Expanded(
+                    child: InkWell(
+                      onTap: () => onTap(i),
+                      splashColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (isHome && sel)
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                gradient: kPinkPurpleGradient,
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: kPink.withOpacity(0.4),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 4),
+                                  )
+                                ],
+                              ),
+                              child: Icon(_items[i].$2, color: Colors.white, size: 22),
+                            )
+                          else ...[
+                            AnimatedContainer(
+                              duration: Duration(milliseconds: 200),
+                              transform: Matrix4.translationValues(0, sel ? -2 : 0, 0),
+                              child: Icon(
+                                sel ? _items[i].$2 : _items[i].$1,
+                                size: 22,
+                                color: sel ? kPink : context.kSubtext,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              _items[i].$3,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: sel ? FontWeight.w600 : FontWeight.w400,
+                                color: sel ? kPink : context.kSubtext,
+                              ),
+                            ),
+                            if (sel && !isHome) ...[
+                              SizedBox(height: 2),
+                              Container(
+                                width: 4,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: kPink,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ]
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
         ),
       ),

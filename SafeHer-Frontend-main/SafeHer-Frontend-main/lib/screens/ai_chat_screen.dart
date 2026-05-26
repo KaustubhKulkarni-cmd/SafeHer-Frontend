@@ -37,7 +37,7 @@
 //     _ctrl.clear();
 //     _scrollToBottom();
 
-//     Future.delayed(const Duration(milliseconds: 1400), () {
+//     Future.delayed(Duration(milliseconds: 1400), () {
 //       if (!mounted) return;
 //       setState(() {
 //         _typing = false;
@@ -51,11 +51,11 @@
 //   }
 
 //   void _scrollToBottom() {
-//     Future.delayed(const Duration(milliseconds: 100), () {
+//     Future.delayed(Duration(milliseconds: 100), () {
 //       if (_scroll.hasClients) {
 //         _scroll.animateTo(
 //           _scroll.position.maxScrollExtent,
-//           duration: const Duration(milliseconds: 300),
+//           duration: Duration(milliseconds: 300),
 //           curve: Curves.easeOut,
 //         );
 //       }
@@ -72,14 +72,14 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     return Scaffold(
-//       backgroundColor: kBg,
+//       backgroundColor: context.kBg,
 //       body: SafeArea(
 //         child: Column(children: [
 //           _buildHeader(),
 //           Expanded(
 //             child: ListView.builder(
 //               controller: _scroll,
-//               padding: const EdgeInsets.all(16),
+//               padding: EdgeInsets.all(16),
 //               itemCount: _msgs.length + (_typing ? 1 : 0),
 //               itemBuilder: (_, i) {
 //                 if (_typing && i == _msgs.length) return const _TypingBubble();
@@ -96,23 +96,23 @@
 
 //   Widget _buildHeader() {
 //     return Container(
-//       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+//       padding: EdgeInsets.fromLTRB(20, 14, 20, 14),
 //       color: Colors.white,
 //       child: Row(children: [
-//         const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: kText),
-//         const SizedBox(width: 14),
+//         Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: context.kText),
+//         SizedBox(width: 14),
 //         Container(
 //           width: 40,
 //           height: 40,
-//           decoration: const BoxDecoration(shape: BoxShape.circle, gradient: kPinkPurpleGradient),
-//           child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 20),
+//           decoration: BoxDecoration(shape: BoxShape.circle, gradient: kPinkPurpleGradient),
+//           child: Icon(Icons.smart_toy_rounded, color: Colors.white, size: 20),
 //         ),
-//         const SizedBox(width: 12),
-//         const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+//         SizedBox(width: 12),
+//         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 //           Text('SafeHer AI',
-//               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: kText)),
+//               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: context.kText)),
 //           Text('Always here for you',
-//               style: TextStyle(fontSize: 12, color: kSubtext)),
+//               style: TextStyle(fontSize: 12, color: context.kSubtext)),
 //         ]),
 //       ]),
 //     );
@@ -123,24 +123,24 @@
 //       height: 44,
 //       child: ListView.separated(
 //         scrollDirection: Axis.horizontal,
-//         padding: const EdgeInsets.symmetric(horizontal: 16),
+//         padding: EdgeInsets.symmetric(horizontal: 16),
 //         itemCount: _suggestions.length,
-//         separatorBuilder: (_, __) => const SizedBox(width: 8),
+//         separatorBuilder: (_, __) => SizedBox(width: 8),
 //         itemBuilder: (_, i) {
 //           final s = _suggestions[i];
 //           return GestureDetector(
 //             onTap: () => _send(s.$2),
 //             child: Container(
-//               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+//               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
 //               decoration: BoxDecoration(
 //                 color: kLightPurple,
 //                 borderRadius: BorderRadius.circular(20),
 //               ),
 //               child: Row(mainAxisSize: MainAxisSize.min, children: [
 //                 Icon(s.$1, size: 14, color: kPurple),
-//                 const SizedBox(width: 6),
+//                 SizedBox(width: 6),
 //                 Text(s.$2,
-//                     style: const TextStyle(
+//                     style: TextStyle(
 //                         fontSize: 12, color: kPurple, fontWeight: FontWeight.w500)),
 //               ]),
 //             ),
@@ -152,19 +152,19 @@
 
 //   Widget _buildInputBar() {
 //     return Padding(
-//       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+//       padding: EdgeInsets.fromLTRB(16, 10, 16, 12),
 //       child: Container(
 //         decoration: BoxDecoration(
-//           color: const Color(0xFFF0ECF8),
+//           color: Color(0xFFF0ECF8),
 //           borderRadius: BorderRadius.circular(30),
 //         ),
 //         child: Row(children: [
 //           Expanded(
 //             child: TextField(
 //               controller: _ctrl,
-//               decoration: const InputDecoration(
+//               decoration: InputDecoration(
 //                 hintText: 'Ask me anything about safety...',
-//                 hintStyle: TextStyle(color: kSubtext, fontSize: 14),
+//                 hintStyle: TextStyle(color: context.kSubtext, fontSize: 14),
 //                 border: InputBorder.none,
 //                 contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
 //               ),
@@ -172,15 +172,15 @@
 //             ),
 //           ),
 //           Padding(
-//             padding: const EdgeInsets.only(right: 6),
+//             padding: EdgeInsets.only(right: 6),
 //             child: GestureDetector(
 //               onTap: () => _send(_ctrl.text),
 //               child: Container(
 //                 width: 40,
 //                 height: 40,
-//                 decoration: const BoxDecoration(
+//                 decoration: BoxDecoration(
 //                     shape: BoxShape.circle, gradient: kPinkPurpleGradient),
-//                 child: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
+//                 child: Icon(Icons.send_rounded, color: Colors.white, size: 18),
 //               ),
 //             ),
 //           ),
@@ -209,14 +209,14 @@
 //     return Align(
 //       alignment: isBot ? Alignment.centerLeft : Alignment.centerRight,
 //       child: Container(
-//         margin: const EdgeInsets.only(bottom: 12),
+//         margin: EdgeInsets.only(bottom: 12),
 //         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
-//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+//         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
 //         decoration: BoxDecoration(
 //           color: isBot ? Colors.white : kPurple,
 //           borderRadius: BorderRadius.only(
-//             topLeft: const Radius.circular(18),
-//             topRight: const Radius.circular(18),
+//             topLeft: Radius.circular(18),
+//             topRight: Radius.circular(18),
 //             bottomLeft: Radius.circular(isBot ? 4 : 18),
 //             bottomRight: Radius.circular(isBot ? 18 : 4),
 //           ),
@@ -226,7 +226,7 @@
 //           message.text,
 //           style: TextStyle(
 //             fontSize: 14,
-//             color: isBot ? kText : Colors.white,
+//             color: isBot ? context.kText : Colors.white,
 //             height: 1.4,
 //           ),
 //         ),
@@ -250,7 +250,7 @@
 //   @override
 //   void initState() {
 //     super.initState();
-//     _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))
+//     _c = AnimationController(vsync: this, duration: Duration(milliseconds: 800))
 //       ..repeat(reverse: true);
 //   }
 
@@ -265,11 +265,11 @@
 //     return Align(
 //       alignment: Alignment.centerLeft,
 //       child: Container(
-//         margin: const EdgeInsets.only(bottom: 12),
-//         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+//         margin: EdgeInsets.only(bottom: 12),
+//         padding: EdgeInsets.symmetric(horizontal: 18, vertical: 14),
 //         decoration: BoxDecoration(
 //           color: Colors.white,
-//           borderRadius: const BorderRadius.only(
+//           borderRadius: BorderRadius.only(
 //             topLeft: Radius.circular(18),
 //             topRight: Radius.circular(18),
 //             bottomRight: Radius.circular(18),
@@ -283,7 +283,7 @@
 //             return AnimatedBuilder(
 //               animation: _c,
 //               builder: (_, __) => Container(
-//                 margin: const EdgeInsets.symmetric(horizontal: 3),
+//                 margin: EdgeInsets.symmetric(horizontal: 3),
 //                 width: 8,
 //                 height: 8,
 //                 decoration: BoxDecoration(
@@ -461,7 +461,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   void _startLocationUpdates() {
     _trackingTimer?.cancel();
-    _trackingTimer = Timer.periodic(const Duration(seconds: 15), (timer) async {
+    _trackingTimer = Timer.periodic(Duration(seconds: 15), (timer) async {
       if (!_isTrackingActive || _activeSessionId.isEmpty) {
         timer.cancel();
         return;
@@ -526,7 +526,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   void _handleChatbotAction(String action, Map<String, dynamic> parameters) {
     if (action == "ADD_GUARDIAN") {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text("Trusted Guardian added successfully!"),
           backgroundColor: Colors.green,
         ),
@@ -635,11 +635,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
+    Future.delayed(Duration(milliseconds: 100), () {
       if (_scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
+          duration: Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
       }
@@ -657,10 +657,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildTrackingBanner() {
     return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: EdgeInsets.all(12),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [kPurple, Color(0xFF8E2DE2)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -670,20 +670,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
           BoxShadow(
             color: kPurple.withOpacity(0.3),
             blurRadius: 10,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
           const _PulseIndicator(),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Companion Tracking Active',
                   style: TextStyle(
                     color: Colors.white,
@@ -691,7 +691,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     fontSize: 14,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   _trackingDestination.isNotEmpty
                       ? 'Destination: $_trackingDestination'
@@ -712,12 +712,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
               backgroundColor: Colors.white,
               foregroundColor: kPurple,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            child: const Text(
+            child: Text(
               "I'm Safe",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
@@ -733,7 +733,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: context.kBg,
       body: SafeArea(
         child: Column(children: [
           _buildHeader(),
@@ -741,7 +741,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           Expanded(
             child: ListView.builder(
               controller: _scroll,
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(16),
               itemCount: _msgs.length + (_typing ? 1 : 0),
               itemBuilder: (_, i) {
                 if (_typing && i == _msgs.length) {
@@ -760,31 +760,33 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
-      color: Colors.white,
+      padding: EdgeInsets.fromLTRB(20, 14, 20, 14),
+      color: context.kBg,
       child: Row(children: [
-        const Icon(Icons.arrow_back_ios_new_rounded,
-            size: 16, color: kText),
-        const SizedBox(width: 14),
+        GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: context.kText),
+        ),
+        SizedBox(width: 14),
         Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
               shape: BoxShape.circle, gradient: kPinkPurpleGradient),
-          child: const Icon(Icons.smart_toy_rounded,
+          child: Icon(Icons.smart_toy_rounded,
               color: Colors.white, size: 20),
         ),
-        const SizedBox(width: 12),
-        const Column(
+        SizedBox(width: 12),
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('SafeHer AI',
                 style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
-                    color: kText)),
+                    color: context.kText)),
             Text('Always here for you',
-                style: TextStyle(fontSize: 12, color: kSubtext)),
+                style: TextStyle(fontSize: 12, color: context.kSubtext)),
           ],
         ),
       ]),
@@ -796,25 +798,25 @@ class _AiChatScreenState extends State<AiChatScreen> {
       height: 44,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16),
         itemCount: _suggestions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => SizedBox(width: 8),
         itemBuilder: (_, i) {
           final s = _suggestions[i];
           return GestureDetector(
             onTap: () => _send(s.$2),
             child: Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: kLightPurple,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(s.$1, size: 14, color: kPurple),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 Text(s.$2,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12,
                         color: kPurple,
                         fontWeight: FontWeight.w500)),
@@ -828,19 +830,19 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Widget _buildInputBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF0ECF8),
+          color: context.kCard,
           borderRadius: BorderRadius.circular(30),
         ),
         child: Row(children: [
           Expanded(
             child: TextField(
               controller: _ctrl,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Ask me anything about safety...',
-                hintStyle: TextStyle(color: kSubtext, fontSize: 14),
+                hintStyle: TextStyle(color: context.kSubtext, fontSize: 14),
                 border: InputBorder.none,
                 contentPadding:
                     EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -849,16 +851,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 6),
+            padding: EdgeInsets.only(right: 6),
             child: GestureDetector(
               onTap: () => _send(_ctrl.text),
               child: Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: kPinkPurpleGradient),
-                child: const Icon(Icons.send_rounded,
+                child: Icon(Icons.send_rounded,
                     color: Colors.white, size: 18),
               ),
             ),
@@ -888,16 +890,16 @@ class _ChatBubble extends StatelessWidget {
       alignment:
           isBot ? Alignment.centerLeft : Alignment.centerRight,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: EdgeInsets.only(bottom: 12),
         constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.75),
         padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isBot ? Colors.white : kPurple,
+          color: isBot ? context.kCard : kPurple,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
+            topLeft: Radius.circular(18),
+            topRight: Radius.circular(18),
             bottomLeft: Radius.circular(isBot ? 4 : 18),
             bottomRight: Radius.circular(isBot ? 18 : 4),
           ),
@@ -910,7 +912,7 @@ class _ChatBubble extends StatelessWidget {
           message.text,
           style: TextStyle(
             fontSize: 14,
-            color: isBot ? kText : Colors.white,
+            color: isBot ? context.kText : Colors.white,
             height: 1.4,
           ),
         ),
@@ -934,7 +936,7 @@ class _TypingBubbleState extends State<_TypingBubble>
   void initState() {
     super.initState();
     _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800))
+        vsync: this, duration: Duration(milliseconds: 800))
       ..repeat(reverse: true);
   }
 
@@ -949,12 +951,12 @@ class _TypingBubbleState extends State<_TypingBubble>
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
+        margin: EdgeInsets.only(bottom: 12),
         padding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: const BorderRadius.only(
+          borderRadius: BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
             bottomRight: Radius.circular(18),
@@ -972,7 +974,7 @@ class _TypingBubbleState extends State<_TypingBubble>
               animation: _c,
               builder: (_, __) => Container(
                 margin:
-                    const EdgeInsets.symmetric(horizontal: 3),
+                    EdgeInsets.symmetric(horizontal: 3),
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
@@ -1006,7 +1008,7 @@ class _PulseIndicatorState extends State<_PulseIndicator>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: Duration(seconds: 2),
     )..repeat();
   }
 
@@ -1043,7 +1045,7 @@ class _PulseIndicatorState extends State<_PulseIndicator>
             Container(
               width: 8,
               height: 8,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.greenAccent,
               ),

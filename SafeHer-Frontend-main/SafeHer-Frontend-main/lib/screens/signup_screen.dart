@@ -63,58 +63,67 @@ class _SignupScreenState extends State<SignupScreen> {
         elevation: 0,
         leading: const BackButton(color: Colors.black),
         actions: [
-          IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none, color: Colors.black)),
+          IconButton(onPressed: () {}, icon: Icon(Icons.notifications_none, color: Colors.black)),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: "SafeHer ", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
-                  TextSpan(text: "AI", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF9C27B0))),
-                ],
-              ),
+            Row(
+              children: [
+                Hero(
+                  tag: 'app_logo',
+                  child: Image.asset('assets/logo.png', width: 40, height: 40),
+                ),
+                SizedBox(width: 12),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: "SafeHer ", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
+                      TextSpan(text: "AI", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF9C27B0))),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const Text("Your safety companion", style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 40),
-            const Text("Create Account", style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
-            const Text("Join our community and stay protected wherever you go.", style: TextStyle(color: Colors.grey)),
-            const SizedBox(height: 30),
+            Text("Your safety companion", style: TextStyle(color: Colors.grey)),
+            SizedBox(height: 40),
+            Text("Create Account", style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF1A1A2E))),
+            Text("Join our community and stay protected wherever you go.", style: TextStyle(color: Colors.grey)),
+            SizedBox(height: 30),
             
             _buildLabelField("Full Name", "Sarah Jenkins",nameController),
-            const SizedBox(height: 15),
+            SizedBox(height: 15),
             _buildLabelField("Email Address", "sarah@example.com",emailController),
-            const SizedBox(height: 15),
+            SizedBox(height: 15),
             _buildLabelField("Phone Number", "+91 98765 43210",phoneController), // Added Phone Number
-            const SizedBox(height: 15),
+            SizedBox(height: 15),
             _buildLabelField("Password", "********", passwordController,isPassword: true),
-            const SizedBox(height: 15),
+            SizedBox(height: 15),
             _buildLabelField("Confirm Password", "********",confirmpassController, isPassword: true),
             
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Row(
               children: [
                 Checkbox(
                   value: _agreeToTerms,
                   onChanged: (val) => setState(() => _agreeToTerms = val!),
-                  activeColor: const Color(0xFF9C27B0),
+                  activeColor: Color(0xFF9C27B0),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text("I agree to the Terms of Service and Privacy Policy.", style: TextStyle(fontSize: 12)),
                 ),
               ],
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: 30),
             _buildGradientButton("Create Account"),
-            const SizedBox(height: 24),
+            SizedBox(height: 24),
             Center(
               child: GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Text.rich(
+                child: Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(text: "Already have an account? "),
@@ -124,7 +133,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            SizedBox(height: 40),
           ],
         ),
       ),
@@ -135,15 +144,15 @@ class _SignupScreenState extends State<SignupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1A1A2E))),
-        const SizedBox(height: 8),
+        Text(label, style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1A1A2E))),
+        SizedBox(height: 8),
         TextField(
           obscureText: isPassword,
           controller: controller1,
           decoration: InputDecoration(
             hintText: hint,
             filled: true,
-            fillColor: const Color(0xFFF8F9FE),
+            fillColor: Color(0xFFF8F9FE),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
           ),
         ),
@@ -156,7 +165,7 @@ class _SignupScreenState extends State<SignupScreen> {
     width: double.infinity,
     height: 55,
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         colors: [Color(0xFFE91E63), Color(0xFF9C27B0)],
       ),
       borderRadius: BorderRadius.circular(15),
@@ -178,7 +187,7 @@ class _SignupScreenState extends State<SignupScreen> {
             confirm.isEmpty) {
 
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Please fill all fields")),
+            SnackBar(content: Text("Please fill all fields")),
           );
           return;
         }
@@ -186,7 +195,7 @@ class _SignupScreenState extends State<SignupScreen> {
         // 2️⃣ Password match check
         if (password != confirm) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Passwords do not match")),
+            SnackBar(content: Text("Passwords do not match")),
           );
           return;
         }
@@ -194,7 +203,7 @@ class _SignupScreenState extends State<SignupScreen> {
         // 3️⃣ Terms checkbox
         if (!_agreeToTerms) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Please accept Terms & Conditions")),
+            SnackBar(content: Text("Please accept Terms & Conditions")),
           );
           return;
         }
@@ -205,7 +214,7 @@ class _SignupScreenState extends State<SignupScreen> {
         if (success) {
 
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Signup Successful")),
+            SnackBar(content: Text("Signup Successful")),
           );
 
           Navigator.pop(context); // Go to login page
@@ -213,7 +222,7 @@ class _SignupScreenState extends State<SignupScreen> {
         } else {
 
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Signup Failed")),
+            SnackBar(content: Text("Signup Failed")),
           );
 
         }
@@ -228,7 +237,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: Colors.white,
           fontSize: 18,
           fontWeight: FontWeight.bold,

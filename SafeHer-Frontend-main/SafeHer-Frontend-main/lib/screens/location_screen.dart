@@ -95,7 +95,7 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: context.kBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -103,7 +103,7 @@ class _LocationScreenState extends State<LocationScreen> {
               title: 'Trip History',
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.refresh_rounded, color: kPurple),
+                  icon: Icon(Icons.refresh_rounded, color: kPurple),
                   onPressed: fetchHistory,
                 ),
               ],
@@ -123,7 +123,7 @@ class _LocationScreenState extends State<LocationScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation<Color>(kPink),
         ),
@@ -136,24 +136,24 @@ class _LocationScreenState extends State<LocationScreen> {
         child: Container(
           height: MediaQuery.of(context).size.height * 0.7,
           alignment: CenterKey.alignment,
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline_rounded, color: Color(0xFFE74C3C), size: 48),
-              const SizedBox(height: 16),
+              Icon(Icons.error_outline_rounded, color: Color(0xFFE74C3C), size: 48),
+              SizedBox(height: 16),
               Text(
                 _errorMessage!,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: kText),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: context.kText),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 "Make sure the backend is running and pull to retry.",
-                style: TextStyle(color: kSubtext, fontSize: 13),
+                style: TextStyle(color: context.kSubtext, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: 24),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPurple,
@@ -161,8 +161,8 @@ class _LocationScreenState extends State<LocationScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: fetchHistory,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text("Retry"),
+                icon: Icon(Icons.refresh_rounded),
+                label: Text("Retry"),
               ),
             ],
           ),
@@ -176,31 +176,31 @@ class _LocationScreenState extends State<LocationScreen> {
         child: Container(
           height: MediaQuery.of(context).size.height * 0.7,
           alignment: CenterKey.alignment,
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
                   color: Color(0xFFF6F0FC),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.history_toggle_off_rounded,
                   color: kPurple,
                   size: 56,
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
+              SizedBox(height: 24),
+              Text(
                 "No Trip History Yet",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: kText),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.kText),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 "Once you start and finish a safe route trip, your history and learning suggestions will be saved here.",
-                style: TextStyle(color: kSubtext, fontSize: 13, height: 1.4),
+                style: TextStyle(color: context.kSubtext, fontSize: 13, height: 1.4),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -211,28 +211,28 @@ class _LocationScreenState extends State<LocationScreen> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildStatsRow(),
-          const SizedBox(height: 24),
-          const Text(
+          SizedBox(height: 24),
+          Text(
             "Visited Routes Log",
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: kText),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: context.kText),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _historyList.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 14),
+            separatorBuilder: (context, index) => SizedBox(height: 14),
             itemBuilder: (context, index) {
               final trip = _historyList[index];
               return _buildTripCard(trip);
             },
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
         ],
       ),
     );
@@ -243,24 +243,24 @@ class _LocationScreenState extends State<LocationScreen> {
       children: [
         Expanded(
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: kCardDecoration,
+            padding: EdgeInsets.all(16),
+            decoration: context.kCardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "TOTAL TRIPS",
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: kSubtext,
+                    color: context.kSubtext,
                     letterSpacing: 0.5,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Text(
                   "$_totalTrips",
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: kPurple,
@@ -270,27 +270,27 @@ class _LocationScreenState extends State<LocationScreen> {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        SizedBox(width: 14),
         Expanded(
           child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: kCardDecoration,
+            padding: EdgeInsets.all(16),
+            decoration: context.kCardDecoration,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   "AVG SAFETY",
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
-                    color: kSubtext,
+                    color: context.kSubtext,
                     letterSpacing: 0.5,
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 Text(
                   "${_avgSafetyScore.round()}%",
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: kPink,
@@ -324,16 +324,16 @@ class _LocationScreenState extends State<LocationScreen> {
 
     Color scoreColor;
     if (safetyScore >= 80.0) {
-      scoreColor = const Color(0xFF27AE60);
+      scoreColor = Color(0xFF27AE60);
     } else if (safetyScore >= 60.0) {
-      scoreColor = const Color(0xFFF39C12);
+      scoreColor = Color(0xFFF39C12);
     } else {
-      scoreColor = const Color(0xFFE74C3C);
+      scoreColor = Color(0xFFE74C3C);
     }
 
     return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: kCardDecoration,
+      padding: EdgeInsets.all(18),
+      decoration: context.kCardDecoration,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -343,15 +343,15 @@ class _LocationScreenState extends State<LocationScreen> {
               Expanded(
                 child: Text(
                   formatTimestamp(timestamp),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: kSubtext,
+                    color: context.kSubtext,
                   ),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: scoreColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
@@ -367,7 +367,7 @@ class _LocationScreenState extends State<LocationScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           
           // Suburbs flow (Start to Destination)
           Row(
@@ -377,7 +377,7 @@ class _LocationScreenState extends State<LocationScreen> {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.blue,
                       shape: BoxShape.circle,
                     ),
@@ -390,33 +390,33 @@ class _LocationScreenState extends State<LocationScreen> {
                   Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: kPink,
                       shape: BoxShape.circle,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       startSub,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     Text(
                       endSub,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
                   ],
@@ -424,17 +424,17 @@ class _LocationScreenState extends State<LocationScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
 
           // Route metadata (Time & Distance)
           Row(
             children: [
               Text(
                 "$routeName • $durStr • $distStr",
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: kSubtext,
+                  color: context.kSubtext,
                 ),
               ),
               const Spacer(),
@@ -452,41 +452,41 @@ class _LocationScreenState extends State<LocationScreen> {
           
           // User feedback comment if available
           if (comment.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Text(
               "\"$comment\"",
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
-                color: kText,
+                color: context.kText,
               ),
             ),
           ],
           
           // AI Learning Suggestion Card
           if (suggestion.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9F6FD),
+                color: Color(0xFFF9F6FD),
                 border: Border.all(color: kPurple.withOpacity(0.12)),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.lightbulb_outline_rounded,
                     color: kPurple,
                     size: 18,
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           "SAFEHER LEARNING AGENT SUGGESTION",
                           style: TextStyle(
                             fontSize: 9,
@@ -495,12 +495,12 @@ class _LocationScreenState extends State<LocationScreen> {
                             letterSpacing: 0.5,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           suggestion,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: kText,
+                            color: context.kText,
                             height: 1.4,
                             fontWeight: FontWeight.w500,
                           ),

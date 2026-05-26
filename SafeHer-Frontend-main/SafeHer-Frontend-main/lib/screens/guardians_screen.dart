@@ -184,7 +184,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                 top: 24,
                 bottom: MediaQuery.of(context).viewInsets.bottom + 24,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(30),
@@ -207,30 +207,30 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
+                    SizedBox(height: 20),
+                    Text(
                       "Add Trusted Guardian",
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: kText,
+                        color: context.kText,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: 6),
+                    Text(
                       "They will be alerted immediately if you trigger an SOS.",
-                      style: TextStyle(fontSize: 13, color: kSubtext),
+                      style: TextStyle(fontSize: 13, color: context.kSubtext),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     TextFormField(
                       controller: nameCtrl,
-                      style: const TextStyle(fontSize: 15, color: kText),
+                      style: TextStyle(fontSize: 15, color: context.kText),
                       decoration: InputDecoration(
                         labelText: "Guardian's Name",
-                        labelStyle: const TextStyle(color: kSubtext),
-                        prefixIcon: const Icon(Icons.person_outline_rounded, color: kPurple),
+                        labelStyle: TextStyle(color: context.kSubtext),
+                        prefixIcon: Icon(Icons.person_outline_rounded, color: kPurple),
                         filled: true,
-                        fillColor: kBg,
+                        fillColor: context.kBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
@@ -238,18 +238,18 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                       ),
                       validator: (v) => (v == null || v.trim().isEmpty) ? "Please enter a name" : null,
                     ),
-                    const SizedBox(height: 14),
+                    SizedBox(height: 14),
                     TextFormField(
                       controller: phoneCtrl,
                       keyboardType: TextInputType.phone,
-                      style: const TextStyle(fontSize: 15, color: kText),
+                      style: TextStyle(fontSize: 15, color: context.kText),
                       decoration: InputDecoration(
                         labelText: "Phone Number",
-                        labelStyle: const TextStyle(color: kSubtext),
+                        labelStyle: TextStyle(color: context.kSubtext),
                         hintText: "+919876543210",
-                        prefixIcon: const Icon(Icons.phone_outlined, color: kPurple),
+                        prefixIcon: Icon(Icons.phone_outlined, color: kPurple),
                         filled: true,
-                        fillColor: kBg,
+                        fillColor: context.kBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none,
@@ -265,18 +265,18 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 14),
-                    const Text(
+                    SizedBox(height: 14),
+                    Text(
                       "Relationship",
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: kText),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.kText),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     SizedBox(
                       height: 38,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: relations.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, __) => SizedBox(width: 8),
                         itemBuilder: (context, index) {
                           final rel = relations[index];
                           final isSel = selectedRelation == rel;
@@ -291,10 +291,10 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                               }
                             },
                             selectedColor: kPurple,
-                            disabledColor: kBg,
-                            backgroundColor: kBg,
+                            disabledColor: context.kBg,
+                            backgroundColor: context.kBg,
                             labelStyle: TextStyle(
-                              color: isSel ? Colors.white : kText,
+                              color: isSel ? Colors.white : context.kText,
                               fontSize: 12,
                               fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                             ),
@@ -307,7 +307,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    SizedBox(height: 26),
                     GradientButton(
                       label: "Save Guardian",
                       onTap: () {
@@ -334,7 +334,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: context.kBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -342,12 +342,12 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
               title: "Trusted Guardians",
               actions: [
                 IconButton(
-                  icon: const Icon(Icons.refresh_rounded, color: kPurple),
+                  icon: Icon(Icons.refresh_rounded, color: kPurple),
                   onPressed: _fetchGuardians,
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Expanded(child: _buildBody()),
           ],
         ),
@@ -355,8 +355,8 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddBottomSheet,
         backgroundColor: kPink,
-        icon: const Icon(Icons.add_moderator_rounded, color: Colors.white),
-        label: const Text(
+        icon: Icon(Icons.add_moderator_rounded, color: Colors.white),
+        label: Text(
           "Add Guardian",
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
@@ -367,7 +367,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
 
   Widget _buildBody() {
     if (_isLoading && _guardians.isEmpty) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation<Color>(kPink),
         ),
@@ -377,18 +377,18 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
     if (_errorMessage != null && _guardians.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: EdgeInsets.all(24.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 48),
-              const SizedBox(height: 16),
+              Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 48),
+              SizedBox(height: 16),
               Text(
                 _errorMessage!,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: kText),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: context.kText),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: kPurple,
@@ -396,8 +396,8 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: _fetchGuardians,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text("Retry"),
+                icon: Icon(Icons.refresh_rounded),
+                label: Text("Retry"),
               )
             ],
           ),
@@ -408,31 +408,31 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
     if (_guardians.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32.0),
+          padding: EdgeInsets.all(32.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   color: kPurple.withOpacity(0.06),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.shield_outlined,
                   color: kPurple,
                   size: 64,
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
+              SizedBox(height: 24),
+              Text(
                 "No Guardians Added",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: kText),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.kText),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              SizedBox(height: 8),
+              Text(
                 "Add your trusted family and friends so they can receive coordinate alerts during emergencies.",
-                style: TextStyle(color: kSubtext, fontSize: 13, height: 1.45),
+                style: TextStyle(color: context.kSubtext, fontSize: 13, height: 1.45),
                 textAlign: TextAlign.center,
               ),
             ],
@@ -442,7 +442,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       itemCount: _guardians.length,
       itemBuilder: (context, index) {
         final g = _guardians[index];
@@ -452,29 +452,29 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
         final String initial = name.isNotEmpty ? name[0].toUpperCase() : "G";
 
         return Container(
-          margin: const EdgeInsets.only(bottom: 12),
+          margin: EdgeInsets.only(bottom: 12),
           child: Dismissible(
             key: Key(phone),
             direction: DismissDirection.endToStart,
             background: Container(
               alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 20),
+              padding: EdgeInsets.only(right: 20),
               decoration: BoxDecoration(
                 color: Colors.redAccent,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Icon(Icons.delete_sweep_rounded, color: Colors.white, size: 28),
+              child: Icon(Icons.delete_sweep_rounded, color: Colors.white, size: 28),
             ),
             onDismissed: (direction) {
               _deleteGuardian(phone, name);
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: kCardDecoration,
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: context.kCardDecoration,
               child: Row(
                 children: [
                   GradientAvatar(letter: initial),
-                  const SizedBox(width: 14),
+                  SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,25 +483,25 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
                           children: [
                             Text(
                               name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: kText,
+                                color: context.kText,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: 8),
                             PillTag(relation),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        SizedBox(height: 4),
                         Text(
                           phone,
-                          style: const TextStyle(fontSize: 13, color: kSubtext),
+                          style: TextStyle(fontSize: 13, color: context.kSubtext),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.drag_indicator_rounded,
                     color: Colors.grey,
                     size: 20,

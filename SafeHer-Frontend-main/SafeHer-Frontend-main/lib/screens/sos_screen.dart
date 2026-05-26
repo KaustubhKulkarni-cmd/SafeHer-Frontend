@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -21,49 +22,7 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
   int _countdown = 3;
   Timer? _timer;
   LatLng? currentLocation;
-  Future<void> triggerSOS(double lon, double lat) async {
-
-  final url = Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos");
-
-  try {
-    final response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "user_id": "123462782984",
-        "lat": lat,
-        "lon": lon
-      }),
-    );
-
-    print("SOS Response: ${response.body}");
-
-  } catch (e) {
-    print("SOS Error: $e");
-  }
-}
-Future<LatLng?> getCurrentLocation() async {
-
-  bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-
-  if (!serviceEnabled) {
-    print("Location service disabled");
-    return null;
-  }
-
-  LocationPermission permission = await Geolocator.requestPermission();
-
-  if (permission == LocationPermission.denied ||
-      permission == LocationPermission.deniedForever) {
-    print("Location permission denied");
-    return null;
-  }
-
-  Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high);
-
-  return LatLng(position.latitude, position.longitude);
-}
+  
   late final AnimationController _pulseCtrl;
   late final Animation<double> _pulse;
 
@@ -72,9 +31,9 @@ Future<LatLng?> getCurrentLocation() async {
     super.initState();
     _pulseCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: Duration(milliseconds: 1500),
     )..repeat(reverse: true);
-    _pulse = CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut);
+    _pulse = CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOutSine);
   }
 
   @override
@@ -84,39 +43,53 @@ Future<LatLng?> getCurrentLocation() async {
     super.dispose();
   }
 
-  void _startCountdown() async {
-
-  LatLng? location = await getCurrentLocation();
-
-  if (location == null) {
-    print("Location not available");
-    return;
+  Future<void> triggerSOS(double lon, double lat) async {
+    final url = Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos");
+    try {
+      final response = await http.post(
+        url,
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({"user_id": "123462782984", "lat": lat, "lon": lon}),
+      );
+      print("SOS Response: ${response.body}");
+    } catch (e) {
+      print("SOS Error: $e");
+    }
   }
 
-  currentLocation = location;
+  Future<LatLng?> getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) return null;
 
-  setState(() {
-    _state = SosState.countdown;
-    _countdown = 3;
-  });
+    LocationPermission permission = await Geolocator.requestPermission();
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return null;
 
-  _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+    return LatLng(position.latitude, position.longitude);
+  }
 
-    setState(() => _countdown--);
-
-    if (_countdown <= 0) {
-
-      t.cancel();
-
-      triggerSOS(
-        currentLocation!.longitude,
-        currentLocation!.latitude,
-      );
-
-      setState(() => _state = SosState.sent);
+  void _startCountdown() async {
+    LatLng? location = await getCurrentLocation();
+    if (location == null) {
+      print("Location not available");
+      return;
     }
-  });
-}
+    currentLocation = location;
+
+    setState(() {
+      _state = SosState.countdown;
+      _countdown = 3;
+    });
+
+    _timer = Timer.periodic(Duration(seconds: 1), (t) {
+      setState(() => _countdown--);
+      if (_countdown <= 0) {
+        t.cancel();
+        triggerSOS(currentLocation!.longitude, currentLocation!.latitude);
+        setState(() => _state = SosState.sent);
+      }
+    });
+  }
 
   void _cancel() {
     _timer?.cancel();
@@ -128,49 +101,76 @@ Future<LatLng?> getCurrentLocation() async {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: context.kBg,
       body: SafeArea(
         child: Column(children: [
           const PageHeader(title: 'Emergency SOS'),
+          
           Expanded(
             child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: KeyedSubtree(
-                    key: ValueKey(_state),
-                    child: switch (_state) {
-                      SosState.idle => _IdleView(pulse: _pulse, onTrigger: _startCountdown),
-                      SosState.countdown => _CountdownView(count: _countdown, onCancel: _cancel),
-                      SosState.sent => _SentView(onReset: _reset),
-                    },
-                  ),
+              child: AnimatedSwitcher(
+                duration: Duration(milliseconds: 400),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                child: KeyedSubtree(
+                  key: ValueKey(_state),
+                  child: switch (_state) {
+                    SosState.idle => _IdleView(pulse: _pulse, onTrigger: _startCountdown),
+                    SosState.countdown => _CountdownView(count: _countdown, onCancel: _cancel),
+                    SosState.sent => _SentView(onReset: _reset),
+                  },
                 ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Row(children: [
-              Expanded(
-                child: QuickActionCard(
-                  icon: Icons.phone_rounded,
-                  title: 'Call 911',
-                  subtitle: 'Emergency',
-                  color: kPurple,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: QuickActionCard(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  title: 'Silent SOS',
-                  subtitle: 'Text alert',
-                  color: kPurple,
-                ),
-              ),
-            ]),
+          
+          // Bottom Actions
+          Container(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Trusted Contacts Status (Mocked)
+                if (_state == SosState.idle)
+                  Container(
+                    margin: EdgeInsets.only(bottom: 24),
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: context.kCard,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10)],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.check_circle_rounded, color: Color(0xFF34C759), size: 18),
+                        SizedBox(width: 8),
+                        Text('3 Guardians active & ready', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.kText)),
+                      ],
+                    ),
+                  ),
+                  
+                Row(children: [
+                  Expanded(
+                    child: QuickActionCard(
+                      icon: Icons.phone_rounded,
+                      title: 'Call 911',
+                      subtitle: 'Emergency',
+                      color: Color(0xFFE74C3C),
+                    ),
+                  ),
+                  SizedBox(width: 14),
+                  Expanded(
+                    child: QuickActionCard(
+                      icon: Icons.chat_bubble_outline_rounded,
+                      title: 'Silent SOS',
+                      subtitle: 'Text alert',
+                      color: kPurple,
+                    ),
+                  ),
+                ]),
+              ],
+            ),
           ),
         ]),
       ),
@@ -194,47 +194,50 @@ class _IdleView extends StatelessWidget {
         child: AnimatedBuilder(
           animation: pulse,
           builder: (_, __) => Stack(alignment: Alignment.center, children: [
+            // Outer Glow
             Container(
-              width: 240 + 20 * pulse.value,
-              height: 240 + 20 * pulse.value,
+              width: 280 + 30 * pulse.value,
+              height: 280 + 30 * pulse.value,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: kPink.withOpacity(0.04),
+              ),
+            ),
+            // Middle Glow
+            Container(
+              width: 220 + 20 * pulse.value,
+              height: 220 + 20 * pulse.value,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: kPink.withOpacity(0.08),
+                boxShadow: [BoxShadow(color: kPink.withOpacity(0.1), blurRadius: 40)],
               ),
             ),
+            // Inner Button
             Container(
-              width: 200 + 12 * pulse.value,
-              height: 200 + 12 * pulse.value,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: kPink.withOpacity(0.13),
-              ),
-            ),
-            Container(
-              width: 160,
-              height: 160,
+              width: 170,
+              height: 170,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: kPinkPurpleGradient,
                 boxShadow: [
-                  BoxShadow(color: kPink.withOpacity(0.4), blurRadius: 30, offset: const Offset(0, 10)),
+                  BoxShadow(color: kPink.withOpacity(0.5), blurRadius: 30, offset: Offset(0, 10)),
                 ],
               ),
-              child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.shield_rounded, color: Colors.white, size: 44),
-                SizedBox(height: 6),
-                Text('SOS',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(Icons.fingerprint_rounded, color: Colors.white, size: 50),
+                SizedBox(height: 8),
+                Text('SOS', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 2)),
               ]),
             ),
           ]),
         ),
       ),
-      const SizedBox(height: 28),
-      const Text(
-        'Press and hold to send emergency alert\nto all trusted contacts',
+      SizedBox(height: 40),
+      Text(
+        'Tap or hold to instantly alert\nyour trusted contacts and local authorities.',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 14, color: kSubtext, height: 1.5),
+        style: TextStyle(fontSize: 14, color: context.kSubtext, height: 1.5),
       ),
     ]);
   }
@@ -250,31 +253,39 @@ class _CountdownView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        width: 180,
-        height: 180,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFFE74C3C), width: 3),
-          color: Colors.white,
-        ),
-        child: Center(
-          child: Text(
-            '$count',
-            style: const TextStyle(
-              fontSize: 80,
-              fontWeight: FontWeight.w800,
+      Stack(
+        alignment: Alignment.center,
+        children: [
+          SizedBox(
+            width: 180,
+            height: 180,
+            child: CircularProgressIndicator(
+              value: count / 3,
+              strokeWidth: 8,
+              backgroundColor: Colors.grey.shade200,
               color: Color(0xFFE74C3C),
             ),
           ),
-        ),
+          Container(
+            width: 150,
+            height: 150,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              boxShadow: [BoxShadow(color: Color(0xFFE74C3C).withOpacity(0.2), blurRadius: 20)],
+            ),
+            child: Center(
+              child: Text(
+                '$count',
+                style: TextStyle(fontSize: 70, fontWeight: FontWeight.w800, color: Color(0xFFE74C3C)),
+              ),
+            ),
+          ),
+        ],
       ),
-      const SizedBox(height: 24),
-      const Text(
-        'Sending alert in...',
-        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFFE74C3C)),
-      ),
-      const SizedBox(height: 24),
+      SizedBox(height: 32),
+      Text('Sending alert in...', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFFE74C3C))),
+      SizedBox(height: 32),
       OutlineActionButton(label: 'Cancel', onTap: onCancel),
     ]);
   }
@@ -290,28 +301,28 @@ class _SentView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Container(
-        width: 160,
-        height: 160,
-        decoration: const BoxDecoration(
+        width: 150,
+        height: 150,
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFFFFEBEB),
+          color: Color(0xFFE74C3C).withOpacity(0.1),
         ),
-        child: const Center(
-          child: Icon(Icons.warning_amber_rounded, size: 72, color: Color(0xFFE74C3C)),
+        child: Center(
+          child: Icon(Icons.campaign_rounded, size: 70, color: Color(0xFFE74C3C)),
         ),
       ),
-      const SizedBox(height: 24),
-      const Text(
-        'Alert Sent!',
-        style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFFE74C3C)),
+      SizedBox(height: 32),
+      Text('Alert Broadcasted!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFE74C3C))),
+      SizedBox(height: 12),
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: 40),
+        child: Text(
+          'Your location and live audio are being shared with your trusted contacts and emergency services.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14, color: context.kSubtext, height: 1.5),
+        ),
       ),
-      const SizedBox(height: 10),
-      const Text(
-        'Your trusted contacts and emergency services\nhave been notified with your location.',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 14, color: kSubtext, height: 1.5),
-      ),
-      const SizedBox(height: 28),
+      SizedBox(height: 40),
       OutlineActionButton(label: "I'm Safe Now", onTap: onReset),
     ]);
   }
