@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1037154342258",
+    "project_id": "safeher-e21a2",
+    "storage_bucket": "safeher-e21a2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1037154342258:android:96e760e5ce722eb42eb9eb",
+        "android_client_info": {
+          "package_name": "com.example.safeher"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBYtDxuUjuKuDs-ccv1xxvzQ3g5jNmrvbc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -44,7 +44,7 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
   }
 
   Future<void> triggerSOS(double lon, double lat) async {
-    final url = Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos");
+    final url = Uri.parse("https://safeher-backend-ywcs.onrender.com/api/agent/emergency/sos");
     try {
       final response = await http.post(
         url,

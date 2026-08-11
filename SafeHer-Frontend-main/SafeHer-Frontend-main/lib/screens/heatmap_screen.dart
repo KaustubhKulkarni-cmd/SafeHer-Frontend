@@ -36,7 +36,7 @@ class _HeatmapScreenState extends State<HeatmapScreen> {
 
     try {
       final response = await http.get(
-        Uri.parse("http://127.0.0.1:5000/api/heatmap/crimes"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/heatmap/crimes"),
       );
 
       if (response.statusCode == 200) {
@@ -201,6 +201,7 @@ class _HeatmapScreenState extends State<HeatmapScreen> {
           children: [
             TileLayer(
               urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+              userAgentPackageName: 'com.example.safeher',
             ),
             CircleLayer(circles: layeredCircles),
             MarkerLayer(

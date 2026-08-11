@@ -403,7 +403,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   // Future<String> _askAI(String message) async {
   //   final response = await http.post(
-  //     Uri.parse("http://10.0.2.2:5000/api/chat"),
+  //     Uri.parse("https://safeher-backend-ywcs.onrender.com/api/chat"),
   //     headers: {"Content-Type": "application/json"},
   //     body: jsonEncode({"message": message}),
   //   );
@@ -418,7 +418,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 // Future<String> _askAI(String message, double lat, double lng) async {
 
 //   final response = await http.post(
-//     Uri.parse("http://127.0.0.1:5000/api/chat"),
+//     Uri.parse("https://safeher-backend-ywcs.onrender.com/api/chat"),
 //     headers: {"Content-Type": "application/json"},
 //     body: jsonEncode({
 //       "message": message,
@@ -435,7 +435,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 // Future<String> _askAI(String message, double lat, double lng) async {
 
 //   final response = await http.post(
-//     Uri.parse("http://127.0.0.1:5000/api/chat"),
+//     Uri.parse("https://safeher-backend-ywcs.onrender.com/api/chat"),
 //     headers: {"Content-Type": "application/json"},
 //     body: jsonEncode({
 //       "message": message,
@@ -471,7 +471,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           desiredAccuracy: LocationAccuracy.high,
         );
         await http.post(
-          Uri.parse("http://127.0.0.1:5000/api/monitoring/update"),
+          Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/update"),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
             "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -492,7 +492,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (!_isTrackingActive) return;
     try {
       await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/monitoring/complete"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/complete"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -556,7 +556,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   Future<Map<String, dynamic>> _askAI(String message, double lat, double lng) async {
     final response = await http.post(
-      Uri.parse("http://127.0.0.1:5000/api/chat"),
+      Uri.parse("https://safeher-backend-ywcs.onrender.com/api/chat"),
       headers: {"Content-Type": "application/json"},
       body: jsonEncode({
         "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -589,16 +589,25 @@ class _AiChatScreenState extends State<AiChatScreen> {
     _ctrl.clear();
     _scrollToBottom();
 
+    double lat = 18.5168; // Deccan fallback
+    double lng = 73.8441;
+    String locationName = "Deccan, Pune (Fallback)";
+    bool hasLocation = false;
+
     try {
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 3), // Timeout quickly if GPS struggles
       );
+      lat = position.latitude;
+      lng = position.longitude;
+      locationName = await _getLocationName(lat, lng);
+      hasLocation = true;
+    } catch (e) {
+      print("Geolocator failed: $e. Using Deccan fallback.");
+    }
 
-      double lat = position.latitude;
-      double lng = position.longitude;
-
-      String locationName = await _getLocationName(lat, lng);
-
+    try {
       final res = await _askAI(text, lat, lng);
       final reply = res["reply"]?.toString() ?? "SafeHer AI returned no response.";
       final action = res["action"]?.toString() ?? "NONE";
@@ -609,10 +618,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
       setState(() {
         _typing = false;
 
-        _msgs.add(_Message(
-          text: "📍 Your current location: $locationName",
-          isBot: true,
-        ));
+        if (hasLocation) {
+          _msgs.add(_Message(
+            text: "📍 Your current location: $locationName",
+            isBot: true,
+          ));
+        }
 
         _msgs.add(_Message(text: reply, isBot: true));
       });

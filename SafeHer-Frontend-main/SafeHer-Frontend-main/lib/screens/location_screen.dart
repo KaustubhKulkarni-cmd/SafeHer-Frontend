@@ -34,7 +34,7 @@ class _LocationScreenState extends State<LocationScreen> {
 
     try {
       final response = await http.get(
-        Uri.parse("http://127.0.0.1:5000/api/monitoring/history/gZjd2nm5MKPF20xJll9srBfoVao1"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/history/gZjd2nm5MKPF20xJll9srBfoVao1"),
       );
 
       if (response.statusCode == 200) {

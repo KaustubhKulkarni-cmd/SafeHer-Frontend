@@ -23,7 +23,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   try {
 
-    final url = Uri.parse("http://127.0.0.1:5000/api/auth/signup");
+    final url = Uri.parse("https://safeher-backend-ywcs.onrender.com/api/auth/signup");
 
     final response = await http.post(
       url,

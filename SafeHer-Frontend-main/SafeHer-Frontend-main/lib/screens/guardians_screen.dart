@@ -31,7 +31,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
 
     try {
       final response = await http.get(
-        Uri.parse("http://127.0.0.1:5000/api/guardians/$_testUid"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/guardians/$_testUid"),
       );
 
       if (response.statusCode == 200) {
@@ -66,7 +66,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
     setState(() => _isLoading = true);
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/guardians/add"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/guardians/add"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "uid": _testUid,
@@ -111,7 +111,7 @@ class _GuardiansScreenState extends State<GuardiansScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/guardians/delete"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/guardians/delete"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "uid": _testUid,

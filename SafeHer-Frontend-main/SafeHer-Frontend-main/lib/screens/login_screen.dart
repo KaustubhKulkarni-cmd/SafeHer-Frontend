@@ -38,7 +38,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   }
 
   Future<bool> loginUser(String email, String password) async {
-    final url = Uri.parse("http://127.0.0.1:5000/api/auth/login");
+    final url = Uri.parse("https://safeher-backend-ywcs.onrender.com/api/auth/login");
     try {
       final response = await http.post(
         url,

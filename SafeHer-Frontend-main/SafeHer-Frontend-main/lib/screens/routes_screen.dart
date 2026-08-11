@@ -329,7 +329,7 @@
 //     try {
 
 //       final response = await http.post(
-//         Uri.parse("http://127.0.0.1:5000/get-route"),
+//         Uri.parse("https://safeher-backend-ywcs.onrender.com/get-route"),
 //         headers: {"Content-Type": "application/json"},
 //         body: jsonEncode({
 //           "start_lat": startLocation.latitude,
@@ -677,7 +677,7 @@
 //     try {
 
 //       final response = await http.post(
-//         Uri.parse("http://127.0.0.1:5000/api/get-route"),
+//         Uri.parse("https://safeher-backend-ywcs.onrender.com/api/get-route"),
 //         headers: {"Content-Type": "application/json"},
 //         body: jsonEncode({
 //           "start_lat": currentLocation!.latitude,
@@ -913,7 +913,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
     try {
       final selectedRoute = routes[selectedRouteIndex];
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/monitoring/start"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/start"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -956,7 +956,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
       try {
         final response = await http.post(
-          Uri.parse("http://127.0.0.1:5000/api/monitoring/update"),
+          Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/update"),
           headers: {"Content-Type": "application/json"},
           body: jsonEncode({
             "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -1103,7 +1103,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         onPressed: () async {
                           try {
                             await http.post(
-                              Uri.parse("http://127.0.0.1:5000/api/monitoring/respond-safe"),
+                              Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/respond-safe"),
                               headers: {"Content-Type": "application/json"},
                               body: jsonEncode({
                                 "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -1224,7 +1224,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/agent/emergency/sos"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/agent/emergency/sos"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -1358,7 +1358,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
                         try {
                           await http.post(
-                            Uri.parse("http://127.0.0.1:5000/api/monitoring/complete"),
+                            Uri.parse("https://safeher-backend-ywcs.onrender.com/api/monitoring/complete"),
                             headers: {"Content-Type": "application/json"},
                             body: jsonEncode({
                               "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
@@ -1457,7 +1457,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/current-safety"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/current-safety"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "lat": currentLocation!.latitude,
@@ -1495,7 +1495,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/destination"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/destination"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"address": sourceController.text}),
       );
@@ -1529,7 +1529,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/destination"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/destination"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({"address": destinationController.text}),
       );
@@ -1565,7 +1565,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/crime-summary"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/crime-summary"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "start_lat": sourceLocation!.latitude,
@@ -1633,7 +1633,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       final response = await http.post(
-        Uri.parse("http://127.0.0.1:5000/api/get-route"),
+        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/get-route"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "start_lat": sourceLocation!.latitude,
@@ -2371,6 +2371,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
               children: [
                 TileLayer(
                   urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                  userAgentPackageName: 'com.example.safeher',
                 ),
 
                 MarkerLayer(markers: _buildMapMarkers()),
