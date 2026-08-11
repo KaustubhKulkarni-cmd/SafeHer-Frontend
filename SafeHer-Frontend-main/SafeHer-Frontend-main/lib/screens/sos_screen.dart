@@ -49,7 +49,7 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
       final response = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"user_id": "123462782984", "lat": lat, "lon": lon}),
+        body: jsonEncode({"user_id": "gZjd2nm5MKPF20xJll9srBfoVao1", "lat": lat, "lon": lon}),
       );
       print("SOS Response: ${response.body}");
     } catch (e) {

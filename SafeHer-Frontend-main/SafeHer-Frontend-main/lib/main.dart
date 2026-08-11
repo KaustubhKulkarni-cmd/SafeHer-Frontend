@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -14,45 +15,53 @@ final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier(ThemeMode.light);
 // Handle background messages
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
-  print("Handling background message: ${message.messageId}");
+  if (!kIsWeb) {
+    await Firebase.initializeApp();
+    print("Handling background message: ${message.messageId}");
+  }
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase
-  await Firebase.initializeApp();
+  // Only initialize Firebase on Android/iOS where it's configured
+  if (!kIsWeb) {
+    try {
+      // Initialize Firebase
+      await Firebase.initializeApp();
 
-  // Set up background message handler
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      // Set up background message handler
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // Request notification permission
-  final messaging = FirebaseMessaging.instance;
-  await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+      // Request notification permission
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
 
-  // Get FCM token and register with backend
-  final fcmToken = await messaging.getToken();
-  if (fcmToken != null) {
-    print("FCM Token: $fcmToken");
-    // Register token with backend using the hardcoded test UID
-    // This ensures this device receives SOS push notifications
-    registerFcmToken("gZjd2nm5MKPF20xJll9srBfoVao1", fcmToken);
+      // Get FCM token and register with backend
+      final fcmToken = await messaging.getToken();
+      if (fcmToken != null) {
+        print("FCM Token: $fcmToken");
+        // Register token with backend using the hardcoded test UID
+        registerFcmToken("gZjd2nm5MKPF20xJll9srBfoVao1", fcmToken);
+      }
+
+      // Listen for token refresh
+      messaging.onTokenRefresh.listen((newToken) {
+        registerFcmToken("gZjd2nm5MKPF20xJll9srBfoVao1", newToken);
+      });
+
+      // Handle foreground messages
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        print("Foreground message: ${message.notification?.title}");
+      });
+    } catch (e) {
+      print("Firebase initialization error: $e");
+    }
   }
-
-  // Listen for token refresh
-  messaging.onTokenRefresh.listen((newToken) {
-    registerFcmToken("gZjd2nm5MKPF20xJll9srBfoVao1", newToken);
-  });
-
-  // Handle foreground messages
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print("Foreground message: ${message.notification?.title}");
-  });
 
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
