@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+import '../src/api_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -44,17 +45,56 @@ class _SosScreenState extends State<SosScreen> with TickerProviderStateMixin {
   }
 
   Future<void> triggerSOS(double lon, double lat) async {
-    final url = Uri.parse("https://safeher-backend-ywcs.onrender.com/api/agent/emergency/sos");
+    final url = Uri.parse('$kBackendBaseUrl$kEmergencySosPath');
     try {
       final response = await http.post(
         url,
         headers: {"Content-Type": "application/json"},
-        body: jsonEncode({"user_id": "gZjd2nm5MKPF20xJll9srBfoVao1", "lat": lat, "lon": lon}),
+        body: jsonEncode({"user_id": "123462782984", "lat": lat, "lon": lon}),
       );
       print("SOS Response: ${response.body}");
+
+      // Parse response and surface sms_results to the user
+      try {
+        final Map<String, dynamic> data = jsonDecode(response.body);
+        if (data.containsKey('sms_results')) {
+          final List smsResults = data['sms_results'];
+          _showSmsResultsDialog(smsResults);
+        }
+      } catch (e) {
+        print('Failed to parse SOS response JSON: $e');
+      }
     } catch (e) {
       print("SOS Error: $e");
     }
+  }
+
+  void _showSmsResultsDialog(List smsResults) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text('SOS Delivery Status'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: smsResults.length,
+            itemBuilder: (_, i) {
+              final r = smsResults[i] as Map<String, dynamic>;
+              final to = r['to'] ?? r['phone'] ?? 'unknown';
+              final status = r['status'] ?? (r['success'] == true ? 'sent' : 'failed');
+              final error = r['error'];
+              return ListTile(
+                title: Text(to.toString()),
+                subtitle: Text(error != null ? 'Error: $error' : 'Status: $status'),
+                leading: Icon(status == 'queued' || status == 'sent' ? Icons.check_circle_outline : Icons.error_outline, color: status == 'queued' || status == 'sent' ? Colors.green : Colors.red),
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text('Close'))],
+      ),
+    );
   }
 
   Future<LatLng?> getCurrentLocation() async {

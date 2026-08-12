@@ -823,6 +823,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 
+import '../src/api_config.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 
@@ -1224,7 +1225,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
 
     try {
       await http.post(
-        Uri.parse("https://safeher-backend-ywcs.onrender.com/api/agent/emergency/sos"),
+        Uri.parse('$kBackendBaseUrl$kEmergencySosPath'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
           "user_id": "gZjd2nm5MKPF20xJll9srBfoVao1",
